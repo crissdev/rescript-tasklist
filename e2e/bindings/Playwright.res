@@ -8,14 +8,35 @@
 module Locator = {
   type t
 
+  // ARIA roles accepted by both Page.getByRole and Locator.getByRole.
+  type role = [#button | #combobox | #dialog | #heading | #listitem | #region | #textbox]
+
+  type byRoleOptions = {
+    name?: string,
+    exact?: bool,
+    level?: int,
+  }
+
+  @send
+  external getByRole: (t, role, ~options: byRoleOptions=?) => t = "getByRole"
+
+  @send
+  external getByTestId: (t, string) => t = "getByTestId"
+
   @send
   external click: t => promise<unit> = "click"
+
+  @send
+  external fill: (t, string) => promise<unit> = "fill"
 
   @send
   external focus: t => promise<unit> = "focus"
 
   @send
   external press: (t, string) => promise<unit> = "press"
+
+  @send
+  external selectOption: (t, string) => promise<array<string>> = "selectOption"
 }
 
 module Page = {
@@ -30,14 +51,10 @@ module Page = {
   @send
   external evaluateBool: (t, string) => promise<bool> = "evaluate"
 
-  // ARIA roles accepted by `getByRole`.
-  type role = [#heading]
+  type role = Locator.role
+  type byRoleOptions = Locator.byRoleOptions
 
-  type byRoleOptions = {
-    name?: string,
-    exact?: bool,
-    level?: int,
-  }
+  type byLabelOptions = {exact?: bool}
 
   // Resolves with the main resource response, which the specs do not use.
   @send
@@ -45,6 +62,9 @@ module Page = {
 
   @send
   external getByRole: (t, role, ~options: byRoleOptions=?) => Locator.t = "getByRole"
+
+  @send
+  external getByLabel: (t, string, ~options: byLabelOptions=?) => Locator.t = "getByLabel"
 
   @send
   external getByTestId: (t, string) => Locator.t = "getByTestId"
@@ -89,13 +109,25 @@ module Expect = {
     external not: t => t = "not"
 
     @send
+    external toBeFocused: t => promise<unit> = "toBeFocused"
+
+    @send
+    external toBeHidden: t => promise<unit> = "toBeHidden"
+
+    @send
     external toBeInViewport: t => promise<unit> = "toBeInViewport"
 
     @send
     external toBeVisible: t => promise<unit> = "toBeVisible"
 
     @send
+    external toHaveCount: (t, int) => promise<unit> = "toHaveCount"
+
+    @send
     external toHaveText: (t, string) => promise<unit> = "toHaveText"
+
+    @send
+    external toHaveValue: (t, string) => promise<unit> = "toHaveValue"
   }
 
   module Page = {
