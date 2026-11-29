@@ -42,3 +42,28 @@ test(
     pageOverflows->Expect.bool->Expect.toBe(false)
   }),
 )
+
+test(
+  "creates a task in To Do from the board header",
+  withFixtures(async ({page}) => {
+    await page->Page.goto("/")
+    let trigger = page->Page.getByTestId("new-task")
+    await trigger->Locator.click
+
+    let dialog = page->Page.getByRole(#dialog, ~options={name: "New task", exact: true})
+    await dialog
+    ->Locator.getByRole(#textbox, ~options={name: "Title", exact: true})
+    ->Locator.fill("Write a release note")
+    await dialog
+    ->Locator.getByRole(#textbox, ~options={name: "Description", exact: true})
+    ->Locator.fill("Summarize the latest changes")
+    await dialog->Locator.getByRole(#button, ~options={name: "Create", exact: true})->Locator.click
+
+    await dialog->Expect.Locator.expect->Expect.Locator.toBeHidden
+    await page
+    ->Page.getByTestId("column-todo")
+    ->Locator.getByRole(#listitem)
+    ->Expect.Locator.expect
+    ->Expect.Locator.toHaveText("Write a release note")
+  }),
+)

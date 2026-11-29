@@ -23,7 +23,6 @@ test("shows the board heading and ordered columns in a focusable region", async 
   await headings->Locator.nth(2)->Expect.element->Expect.toHaveTextContent("Done")
   await headings->Locator.nth(3)->Expect.element->Expect.not->Expect.toBeInTheDocument
   await locator->Locator.getByRole(#img)->Expect.element->Expect.not->Expect.toBeInTheDocument
-  await locator->Locator.getByRole(#button)->Expect.element->Expect.not->Expect.toBeInTheDocument
   await locator->Locator.getByRole(#link)->Expect.element->Expect.not->Expect.toBeInTheDocument
 })
 
