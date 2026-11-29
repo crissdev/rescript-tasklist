@@ -14,7 +14,9 @@ switch ReactDOM.querySelector("#root") {
     },
   )->ReactDOM.Client.Root.render(
     <React.StrictMode>
-      <App />
+      <TaskProvider>
+        <App />
+      </TaskProvider>
     </React.StrictMode>,
   )
 | None => ()
