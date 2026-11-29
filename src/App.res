@@ -1,35 +1,38 @@
-@module("./assets/rescript-logo.svg")
-external rescript: string = "default"
-
-@module("./assets/vite.svg")
-external vite: string = "default"
-
 @react.component
 let make = () => {
-  let (count, setCount) = React.useState(() => 0)
+  let headingId = React.useId()
+  let context = TaskContext.use()
+  let tasks = switch context {
+  | Some({state}) => state.tasks
+  | None => failwith("App requires TaskProvider")
+  }
+  let board = Board.default
 
-  <div className="max-w-200">
-    <div className="flex justify-evenly items-center">
-      <img src={vite} alt={"Vite logo"} className="h-24" />
-      <img src={rescript} alt={"ReScript logo"} className="h-24" />
-    </div>
-    <h1 className="text-6xl m-16 font-semibold text-center"> {"Vite + ReScript"->React.string} </h1>
-    <Button dataTestId="counter-button" onClick={_ => setCount(count => count + 1)}>
-      {React.string(`count is ${count->Int.toString}`)}
-    </Button>
-    <p className="my-6 text-center">
-      {React.string("Edit ")}
-      <code className="bg-stone-100 font-mono rounded"> {React.string("src/App.res")} </code>
-      {React.string(" and save to test Fast Refresh.")}
-    </p>
-    <p className="text-center font-thin text-stone-400">
-      {React.string("Learn more about ")}
-      <a
-        href="https://rescript-lang.org/" target="_blank" className="text-blue-500 hover:underline"
+  <main className="flex min-h-screen flex-col bg-canvas p-page text-ink">
+    <div className="mx-auto flex w-full max-w-board flex-1 flex-col gap-section">
+      <header className="flex flex-wrap items-center justify-between gap-toolbar">
+        <h1
+          id={headingId}
+          dataTestId="board-heading"
+          className="text-board-title text-ink wrap-anywhere"
+        >
+          {React.string(Board.name(board))}
+        </h1>
+      </header>
+      <div
+        role="region"
+        ariaLabelledby={headingId}
+        tabIndex=0
+        className="flex flex-1 items-stretch gap-columns overflow-x-auto focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-focus-ring"
       >
-        {React.string("ReScript")}
-        {React.string(".")}
-      </a>
-    </p>
-  </div>
+        {Board.columns(board)
+        ->Array.map(status =>
+          <div key={Task.statusLabel(status)} className="flex min-w-column flex-1 flex-col">
+            <Column status tasks={Board.tasksForColumn(status, tasks)} />
+          </div>
+        )
+        ->React.array}
+      </div>
+    </div>
+  </main>
 }
