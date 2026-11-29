@@ -1,0 +1,31 @@
+@react.component
+let make = (~status: Task.status, ~tasks: array<Task.t>) => {
+  let headingId = React.useId()
+  let (dotClass, testId) = switch status {
+  | Todo => ("bg-status-todo", "column-todo")
+  | InProgress => ("bg-status-in-progress", "column-in-progress")
+  | Done => ("bg-status-done", "column-done")
+  }
+
+  <section
+    ariaLabelledby={headingId}
+    dataTestId={testId}
+    className="flex flex-col gap-column-stack rounded-column bg-surface-muted p-column-inset"
+  >
+    <h2 id={headingId} className="flex items-center gap-heading text-column-title text-ink">
+      <span ariaHidden=true className={`size-status-dot rounded-full ${dotClass}`} />
+      {React.string(Task.statusLabel(status))}
+    </h2>
+    {if tasks->Array.length == 0 {
+      <p
+        className="rounded-card border border-dashed border-border-strong px-card-x py-empty-y text-center text-caption text-ink-muted"
+      >
+        {React.string("No tasks")}
+      </p>
+    } else {
+      <ul className="flex flex-col gap-cards">
+        {tasks->Array.map(task => <li key={task.id}> {React.string(task.title)} </li>)->React.array}
+      </ul>
+    }}
+  </section>
+}
