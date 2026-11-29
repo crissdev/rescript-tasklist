@@ -18,12 +18,14 @@ module Locator = {
   // ARIA roles accepted by `getByRole`.
   type role = [
     | #button
+    | #combobox
     | #dialog
     | #heading
     | #img
     | #link
     | #list
     | #listitem
+    | #option
     | #paragraph
     | #region
     | #textbox
@@ -71,6 +73,10 @@ module UserEvent = {
   // Supports the user-event keyboard syntax, for example `"{Escape}"`.
   @module("vitest/browser") @scope("userEvent")
   external keyboard: string => promise<unit> = "keyboard"
+
+  // Chooses a single option by its label or value.
+  @module("vitest/browser") @scope("userEvent")
+  external selectOptions: (Locator.t, string) => promise<unit> = "selectOptions"
 }
 
 // Mock functions created with `vi.fn`.
@@ -118,6 +124,12 @@ module Expect = {
 
   @send
   external toHaveValue: (t, string) => promise<unit> = "toHaveValue"
+
+  @send
+  external toHaveDisplayValue: (t, string) => promise<unit> = "toHaveDisplayValue"
+
+  @send
+  external toHaveAccessibleName: (t, string) => promise<unit> = "toHaveAccessibleName"
 
   @send
   external toHaveTextContent: (t, string) => promise<unit> = "toHaveTextContent"
