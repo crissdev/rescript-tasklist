@@ -6,4 +6,5 @@ let make: (
   ~name: string=?,
   ~required: bool=?,
   ~dataTestId: string=?,
+  ~error: string=?,
 ) => Jsx.element
