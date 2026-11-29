@@ -2,7 +2,8 @@
 let make: (
   ~isOpen: bool,
   ~onClose: unit => unit,
-  ~title: string,
+  ~title: string=?,
+  ~ariaLabel: string=?,
   ~size: [#default | #sm]=?,
   ~children: React.element,
 ) => Jsx.element
