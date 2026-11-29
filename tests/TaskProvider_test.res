@@ -7,6 +7,7 @@ module Consumer = {
     | None => React.string("Missing provider")
     | Some({state, dispatch}) =>
       <button
+        ariaLabel="Create task"
         onClick={_ =>
           dispatch(
             Create({
@@ -37,7 +38,7 @@ test("nested components can read and update shared task state", async () => {
       <Nested />
     </TaskProvider>,
   )
-  let button = locator->Locator.getByRole(#button)
+  let button = locator->Locator.getByRole(#button, ~options={name: "Create task", exact: true})
   await button->Locator.click
   await button->Expect.element->Expect.toHaveTextContent("First task")
 })
