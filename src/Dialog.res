@@ -9,7 +9,7 @@ let className = size => {
 }
 
 @react.component
-let make = (~isOpen, ~onClose, ~title, ~size=#default, ~children) => {
+let make = (~isOpen, ~onClose, ~title=?, ~ariaLabel=?, ~size=#default, ~children) => {
   let dialogRef = React.useRef(Nullable.null)
   let onCloseRef = React.useRef(onClose)
   let openingId = React.useRef(0)
@@ -56,9 +56,17 @@ let make = (~isOpen, ~onClose, ~title, ~size=#default, ~children) => {
     None
   }, [isOpen])
 
-  <dialog ref={ReactDOM.Ref.domRef(dialogRef)} className={className(size)} ariaLabelledby=titleId>
+  let ariaLabelledby = title->Option.map(_ => titleId)
+
+  <dialog
+    ref={ReactDOM.Ref.domRef(dialogRef)} className={className(size)} ?ariaLabel ?ariaLabelledby
+  >
     <div className="flex flex-col gap-dialog-stack">
-      <h2 id=titleId className="text-dialog-title text-ink"> {React.string(title)} </h2>
+      {switch title {
+      | Some(title) =>
+        <h2 id=titleId className="text-dialog-title text-ink"> {React.string(title)} </h2>
+      | None => React.null
+      }}
       children
     </div>
   </dialog>
