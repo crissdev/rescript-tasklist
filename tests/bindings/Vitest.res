@@ -125,6 +125,12 @@ module Expect = {
   @send
   external toHaveAttribute: (t, string, string) => promise<unit> = "toHaveAttribute"
 
+  @send
+  external toHaveAccessibleDescription: (t, string) => promise<unit> = "toHaveAccessibleDescription"
+
+  @send
+  external toHaveClass: (t, string) => promise<unit> = "toHaveClass"
+
   // Assertions on a mock function. They do not retry, so make them after awaiting the action
   // that calls the mock.
   type mock<'fn>
