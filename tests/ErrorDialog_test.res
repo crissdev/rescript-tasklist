@@ -54,7 +54,7 @@ describe("ErrorDialog", () => {
       <ErrorDialog isOpen=true message="Could not save" onClose={onClose->Mock.toFunction} />,
     )
     await locator->Locator.getByRole(#button, ~options={name: "OK", exact: true})->Locator.click
-    onClose->Expect.mock->Expect.toHaveBeenCalledTimes(1)
+    await Mock.waitFor(() => onClose->Expect.mock->Expect.toHaveBeenCalledTimes(1))
   })
 
   test("Escape calls onClose", async () => {
@@ -67,7 +67,7 @@ describe("ErrorDialog", () => {
     ->Expect.element
     ->Expect.toBeVisible
     await UserEvent.keyboard("{Escape}")
-    onClose->Expect.mock->Expect.toHaveBeenCalledTimes(1)
+    await Mock.waitFor(() => onClose->Expect.mock->Expect.toHaveBeenCalledTimes(1))
   })
 
   test("closing the error leaves the underlying dialog open", async () => {

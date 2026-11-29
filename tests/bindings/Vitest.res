@@ -61,6 +61,9 @@ module UserEvent = {
 
 // Mock functions created with `vi.fn`.
 module Mock = {
+  @module("vitest") @scope("vi")
+  external waitFor: (unit => unit) => promise<unit> = "waitFor"
+
   // A mock that stands in for a function of type `'fn`.
   type t<'fn>
 
