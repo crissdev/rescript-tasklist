@@ -16,7 +16,18 @@ module Locator = {
   type t
 
   // ARIA roles accepted by `getByRole`.
-  type role = [#button | #dialog | #heading | #img | #link | #textbox]
+  type role = [
+    | #button
+    | #dialog
+    | #heading
+    | #img
+    | #link
+    | #list
+    | #listitem
+    | #paragraph
+    | #region
+    | #textbox
+  ]
 
   type byRoleOptions = {
     name?: string,
@@ -28,6 +39,9 @@ module Locator = {
 
   @send
   external getByRole: (t, role, ~options: byRoleOptions=?) => t = "getByRole"
+
+  @send
+  external nth: (t, int) => t = "nth"
 
   type byLabelTextOptions = {exact?: bool}
 
@@ -86,6 +100,9 @@ module Expect = {
   // Negates the assertion that follows, for example `->Expect.not->Expect.toBeVisible`.
   @get
   external not: t => t = "not"
+
+  @send
+  external toBeInTheDocument: t => promise<unit> = "toBeInTheDocument"
 
   @send
   external toBeVisible: t => promise<unit> = "toBeVisible"
