@@ -10,7 +10,7 @@ let make = (~status: Task.status, ~tasks: array<Task.t>) => {
   <section
     ariaLabelledby={headingId}
     dataTestId={testId}
-    className="flex flex-col gap-column-stack rounded-column bg-surface-muted p-column-inset"
+    className="flex flex-1 flex-col gap-column-stack rounded-column bg-surface-muted p-column-inset"
   >
     <h2 id={headingId} className="flex items-center gap-heading text-column-title text-ink">
       <span ariaHidden=true className={`size-status-dot rounded-full ${dotClass}`} />

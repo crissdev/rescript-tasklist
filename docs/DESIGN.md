@@ -152,8 +152,7 @@ One font family: Inter when it is installed, otherwise the system UI font. No we
 |---------------|----------------------------------------------------------|-------------|
 | `--font-sans` | `Inter, system-ui, Avenir, Helvetica, Arial, sans-serif` | `font-sans` |
 
-`--font-sans` is Tailwind's default family, so the whole page uses it without adding `font-sans` anywhere. The starter
-`--font-inter` token stays until the board replaces the starter page.
+`--font-sans` is Tailwind's default family, so the whole page uses it without adding `font-sans` anywhere.
 
 Each text token sets size, line height and weight together, through Tailwind's `--text-*--line-height` and
 `--text-*--font-weight` sub-tokens. One utility, such as `text-card-title`, gives the complete style.
@@ -567,8 +566,7 @@ These are out of scope in `APP_DESCRIPTION.md` or the UI foundation issue, so th
 
 ## All tokens
 
-The complete `@theme` block. It extends the existing `@theme` in `src/index.css`; the starter `rescript-*` palette and
-`--font-inter` stay until the board layout replaces the starter page.
+The complete `@theme` block in `src/index.css`.
 
 ```css
 @theme {

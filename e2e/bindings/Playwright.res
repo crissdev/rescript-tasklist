@@ -10,10 +10,25 @@ module Locator = {
 
   @send
   external click: t => promise<unit> = "click"
+
+  @send
+  external focus: t => promise<unit> = "focus"
+
+  @send
+  external press: (t, string) => promise<unit> = "press"
 }
 
 module Page = {
   type t
+
+  type viewport = {width: int, height: int}
+
+  @send
+  external setViewportSize: (t, viewport) => promise<unit> = "setViewportSize"
+
+  // Playwright accepts a JavaScript expression string for evaluation in the page.
+  @send
+  external evaluateBool: (t, string) => promise<bool> = "evaluate"
 
   // ARIA roles accepted by `getByRole`.
   type role = [#heading]
@@ -58,11 +73,23 @@ external test: (string, body) => unit = "test"
 
 // `expect` assertions retry until they pass or time out.
 module Expect = {
+  type value
+  @module("@playwright/test")
+  external bool: bool => value = "expect"
+  @send
+  external toBe: (value, bool) => unit = "toBe"
+
   module Locator = {
     type t
 
     @module("@playwright/test")
     external expect: Locator.t => t = "expect"
+
+    @get
+    external not: t => t = "not"
+
+    @send
+    external toBeInViewport: t => promise<unit> = "toBeInViewport"
 
     @send
     external toBeVisible: t => promise<unit> = "toBeVisible"
