@@ -21,6 +21,7 @@ let make = () => {
       </header>
       <div
         role="region"
+        dataTestId="board-columns"
         ariaLabelledby={headingId}
         tabIndex=0
         className="flex flex-1 items-stretch gap-columns overflow-x-auto focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-focus-ring"

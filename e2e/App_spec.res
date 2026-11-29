@@ -22,3 +22,23 @@ test(
     ->Expect.Locator.toHaveText("DoneNo tasks")
   }),
 )
+
+test(
+  "keyboard scrolls the board on a narrow screen",
+  withFixtures(async ({page}) => {
+    await page->Page.setViewportSize({width: 320, height: 700})
+    await page->Page.goto("/")
+    let board = page->Page.getByTestId("board-columns")
+    let done = page->Page.getByTestId("column-done")
+    await done->Expect.Locator.expect->Expect.Locator.not->Expect.Locator.toBeInViewport
+    await board->Locator.focus
+    for _ in 1 to 30 {
+      await board->Locator.press("ArrowRight")
+    }
+    await done->Expect.Locator.expect->Expect.Locator.toBeInViewport
+    let pageOverflows = await page->Page.evaluateBool(
+      "document.documentElement.scrollWidth > document.documentElement.clientWidth",
+    )
+    pageOverflows->Expect.bool->Expect.toBe(false)
+  }),
+)
