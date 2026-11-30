@@ -44,8 +44,10 @@ test(
 )
 
 test(
-  "creates a task in To Do from the board header",
+  "creates a title-only card and contains a long title on a narrow board",
   withFixtures(async ({page}) => {
+    let title = "LongUnbrokenTaskTitle"->String.repeat(10)
+    await page->Page.setViewportSize({width: 320, height: 700})
     await page->Page.goto("/")
     let trigger = page->Page.getByTestId("new-task")
     await trigger->Locator.click
@@ -53,7 +55,7 @@ test(
     let dialog = page->Page.getByRole(#dialog, ~options={name: "New task", exact: true})
     await dialog
     ->Locator.getByRole(#textbox, ~options={name: "Title", exact: true})
-    ->Locator.fill("Write a release note")
+    ->Locator.fill(title)
     await dialog
     ->Locator.getByRole(#textbox, ~options={name: "Description", exact: true})
     ->Locator.fill("Summarize the latest changes")
@@ -62,8 +64,22 @@ test(
     await dialog->Expect.Locator.expect->Expect.Locator.toBeHidden
     await page
     ->Page.getByTestId("column-todo")
-    ->Locator.getByRole(#listitem)
+    ->Locator.getByTestId("task-card")
     ->Expect.Locator.expect
-    ->Expect.Locator.toHaveText("Write a release note")
+    ->Expect.Locator.toHaveText(title)
+
+    let titleFits = await page->Page.evaluateBool(`
+      (() => {
+        const column = document.querySelector('[data-testid="column-todo"]');
+        const card = column.querySelector('[data-testid="task-card"]');
+        const title = card.firstElementChild;
+        const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+        return column.scrollWidth === column.clientWidth &&
+          title.scrollWidth === title.clientWidth &&
+          title.clientHeight === 2 * lineHeight &&
+          title.scrollHeight > title.clientHeight;
+      })()
+    `)
+    titleFits->Expect.bool->Expect.toBe(true)
   }),
 )
