@@ -1,6 +1,7 @@
 @react.component
 let make = () => {
   let headingId = React.useId()
+  let (cardStyle, setCardStyle) = React.useState(() => CardStyle.Normal)
   let (isCreateOpen, setIsCreateOpen) = React.useState(() => false)
   let {state, dispatch} = switch TaskContext.use() {
   | Some(context) => context
@@ -23,7 +24,8 @@ let make = () => {
         >
           {React.string(Board.name(board))}
         </h1>
-        <div className="flex items-center gap-toolbar">
+        <div className="flex flex-wrap items-center gap-toolbar">
+          <CardStyleSwitch cardStyle onChange={style => setCardStyle(_ => style)} />
           <Button dataTestId="new-task" onClick={_ => setIsCreateOpen(_ => true)}>
             {React.string("New task")}
           </Button>
@@ -39,7 +41,7 @@ let make = () => {
         {Board.columns(board)
         ->Array.map(status =>
           <div key={Task.statusLabel(status)} className="flex min-w-column flex-1 flex-col">
-            <Column status tasks={Board.tasksForColumn(status, state.tasks)} />
+            <Column status cardStyle tasks={Board.tasksForColumn(status, state.tasks)} />
           </div>
         )
         ->React.array}
