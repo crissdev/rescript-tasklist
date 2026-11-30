@@ -8,8 +8,17 @@ let variantClassName = variant =>
   }
 
 @react.component
-let make = (~variant=#primary, ~type_=#button, ~onClick=?, ~disabled=?, ~dataTestId=?, ~children) =>
+let make = (
+  ~variant=#primary,
+  ~type_=#button,
+  ~onClick=?,
+  ~disabled=?,
+  ~dataTestId=?,
+  ~buttonRef=?,
+  ~children,
+) =>
   <button
+    ref=?buttonRef
     type_={switch type_ {
     | #button => "button"
     | #submit => "submit"

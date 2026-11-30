@@ -100,3 +100,28 @@ test(
     await dialog->title->Expect.Locator.expect->Expect.Locator.toBeFocused
   }),
 )
+
+test(
+  "deletes a task from the board after confirmation",
+  withFixtures(async ({page}) => {
+    await page->Page.goto("/")
+    await createTask(page, ~title="Write the spec", ~description="Outline the task")
+
+    let card = page->Page.getByTestId("column-todo")->Locator.getByTestId("task-card")
+    let editor = page->editDialog
+    let confirmation = page->Page.getByRole(#dialog, ~options={name: "Delete task?", exact: true})
+    await card->Locator.click
+    await editor->Locator.getByRole(#button, ~options={name: "Delete", exact: true})->Locator.click
+    await confirmation
+    ->Locator.getByRole(#button, ~options={name: "Delete", exact: true})
+    ->Locator.click
+
+    await confirmation->Expect.Locator.expect->Expect.Locator.toBeHidden
+    await editor->Expect.Locator.expect->Expect.Locator.toBeHidden
+    await card->Expect.Locator.expect->Expect.Locator.toHaveCount(0)
+    await page->Page.getByTestId("new-task")->Expect.Locator.expect->Expect.Locator.toBeFocused
+
+    await page->Page.reload
+    await card->Expect.Locator.expect->Expect.Locator.toHaveCount(0)
+  }),
+)
