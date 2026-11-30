@@ -1,13 +1,10 @@
 # Task List — Design spec
 
-This spec describes how the Task List looks and behaves on screen. It is derived from
-[`APP_DESCRIPTION.md`](APP_DESCRIPTION.md) and is the source for the Tailwind theme tokens in `src/index.css` and the
-shared components (`Button`, `TextInput`, `Textarea`, `Dialog`).
+This spec describes how the Task List looks and behaves on screen. It follows
+[`APP_DESCRIPTION.md`](APP_DESCRIPTION.md), including its [Out of scope](APP_DESCRIPTION.md#out-of-scope) section.
 
-Every colour, spacing, radius, shadow and typography value has a token name. Each token is written as the CSS variable
-to add to `@theme`, followed by the Tailwind utility it produces. [All tokens](#all-tokens) lists them as one `@theme`
-block. Components use these tokens only: no hard-coded values and no default Tailwind palette colours (`stone-*`,
-`blue-*`, …).
+Colour, spacing, radii, shadows and typography use named tokens. The tables list the token values and the utilities
+that use them. Components use the documented tokens.
 
 ## Contents
 
@@ -28,8 +25,6 @@ block. Components use these tokens only: no hard-coded values and no default Tai
 - [Form fields](#form-fields)
 - [Dialogs](#dialogs)
 - [States](#states)
-- [Not designed](#not-designed)
-- [All tokens](#all-tokens)
 
 ## Principles
 
@@ -40,11 +35,11 @@ block. Components use these tokens only: no hard-coded values and no default Tai
 - **Every interactive element has a visible keyboard focus ring** (see [Focus ring](#focus-ring)).
 - **Text meets WCAG 2.2 AA contrast** (4.5:1 for text, 3:1 for input borders and the focus ring). Ratios are listed
   under [Contrast](#contrast).
-- **Light theme only.** One set of tokens; there is no dark mode.
+- **Light and dark share the same colour tokens.** The active theme supplies their values.
 
 ## Token naming
 
-Tokens use the Tailwind v4 theme namespaces, so adding them to `@theme` creates the matching utilities:
+Token names follow Tailwind's namespaces. Each namespace maps to a family of utilities.
 
 | Namespace           | Creates                                     | Example                                  |
 |---------------------|---------------------------------------------|------------------------------------------|
@@ -73,76 +68,79 @@ Tailwind's default 150 ms duration (`--default-transition-duration`) and does no
 
 ## Colours
 
-All colours are `oklch()`. Neutrals share hue 260 with low chroma.
+All colours are `oklch()`. Neutrals share hue 260 with low chroma. Light values are the defaults.
+The active colour scheme applies to the whole app, including native form controls and scrollbars.
 
 ### Surfaces and borders
 
-| Token                    | Value                        | Utility             | Used for                                          |
-|--------------------------|------------------------------|---------------------|---------------------------------------------------|
-| `--color-canvas`         | `oklch(98.5% 0.003 260)`     | `bg-canvas`         | Page background behind the board                  |
-| `--color-surface`        | `oklch(100% 0 0)`            | `bg-surface`        | Cards, dialogs, inputs, secondary buttons         |
-| `--color-surface-muted`  | `oklch(96.5% 0.006 260)`     | `bg-surface-muted`  | Column background, style switch track             |
-| `--color-surface-hover`  | `oklch(95% 0.008 260)`       | `bg-surface-hover`  | Secondary button hover                            |
-| `--color-border`         | `oklch(91% 0.008 260)`       | `border-border`     | Card and style switch borders (decorative)        |
-| `--color-border-strong`  | `oklch(64% 0.015 260)`       | `border-border-strong` | Input and secondary button borders, empty column outline |
-| `--color-backdrop`       | `oklch(24% 0.02 260 / 45%)`  | `backdrop:bg-backdrop` | Modal dialog backdrop                          |
+| Token                   | Light value                 | Dark value                   | Utility                | Used for                                                 |
+| ----------------------- | --------------------------- | ---------------------------- | ---------------------- | -------------------------------------------------------- |
+| `--color-canvas`        | `oklch(98.5% 0.003 260)`    | `oklch(17.5% 0.014 260)`     | `bg-canvas`            | Page background behind the board                         |
+| `--color-surface`       | `oklch(100% 0 0)`           | `oklch(28% 0.018 260)`       | `bg-surface`           | Cards, dialogs, inputs, secondary buttons                |
+| `--color-surface-muted` | `oklch(96.5% 0.006 260)`    | `oklch(22% 0.016 260)`       | `bg-surface-muted`     | Column background, style switch track                    |
+| `--color-surface-hover` | `oklch(95% 0.008 260)`      | `oklch(33% 0.022 260)`       | `bg-surface-hover`     | Secondary button hover                                   |
+| `--color-border`        | `oklch(91% 0.008 260)`      | `oklch(38% 0.021 260)`       | `border-border`        | Card and style switch borders (decorative)               |
+| `--color-border-strong` | `oklch(64% 0.015 260)`      | `oklch(61% 0.027 260)`       | `border-border-strong` | Input and secondary button borders, empty column outline |
+| `--color-backdrop`      | `oklch(24% 0.02 260 / 45%)` | `oklch(10% 0.012 260 / 68%)` | `backdrop:bg-backdrop` | Modal dialog backdrop                                    |
 
 ### Text
 
-| Token                 | Value                    | Utility           | Used for                                              |
-|-----------------------|--------------------------|-------------------|-------------------------------------------------------|
-| `--color-ink`         | `oklch(24% 0.02 260)`    | `text-ink`        | Board name, headings, card titles, labels, body text  |
-| `--color-ink-muted`   | `oklch(48% 0.02 260)`    | `text-ink-muted`  | Card description, empty column text, unselected switch option |
-| `--color-ink-inverse` | `oklch(100% 0 0)`        | `text-ink-inverse`| Text on primary and danger buttons                    |
+| Token                 | Light value           | Dark value             | Utility            | Used for                                                      |
+| --------------------- | --------------------- | ---------------------- | ------------------ | ------------------------------------------------------------- |
+| `--color-ink`         | `oklch(24% 0.02 260)` | `oklch(94% 0.013 260)` | `text-ink`         | Board name, headings, card titles, labels, body text          |
+| `--color-ink-muted`   | `oklch(48% 0.02 260)` | `oklch(74% 0.026 260)` | `text-ink-muted`   | Card description, empty column text, unselected switch option |
+| `--color-ink-inverse` | `oklch(100% 0 0)`     | `oklch(16% 0.025 260)` | `text-ink-inverse` | Text on primary and danger buttons                            |
 
 ### Actions
 
-| Token                   | Value                   | Utility                  | Used for                                       |
-|-------------------------|-------------------------|--------------------------|------------------------------------------------|
-| `--color-primary`       | `oklch(51% 0.23 277)`   | `bg-primary`             | Primary button                                 |
-| `--color-primary-hover` | `oklch(45% 0.21 277)`   | `enabled:hover:bg-primary-hover` | Primary button hover                   |
-| `--color-danger`        | `oklch(55% 0.2 27)`     | `bg-danger`, `text-danger`, `border-danger` | Danger button, field error text and border |
-| `--color-danger-hover`  | `oklch(48% 0.18 27)`    | `enabled:hover:bg-danger-hover`  | Danger button hover                    |
+| Token                   | Light value           | Dark value             | Utility                                     | Used for                                   |
+| ----------------------- | --------------------- | ---------------------- | ------------------------------------------- | ------------------------------------------ |
+| `--color-primary`       | `oklch(51% 0.23 277)` | `oklch(76% 0.122 278)` | `bg-primary`                                | Primary button                             |
+| `--color-primary-hover` | `oklch(45% 0.21 277)` | `oklch(82% 0.089 278)` | `enabled:hover:bg-primary-hover`            | Primary button hover                       |
+| `--color-danger`        | `oklch(55% 0.2 27)`   | `oklch(73% 0.148 24)`  | `bg-danger`, `text-danger`, `border-danger` | Danger button, field error text and border |
+| `--color-danger-hover`  | `oklch(48% 0.18 27)`  | `oklch(80% 0.111 24)`  | `enabled:hover:bg-danger-hover`             | Danger button hover                        |
 
 ### Status accents
 
 One accent per status, shown as a dot next to the column heading. The column name is always written out, so the
 colour is never the only way to tell the columns apart.
 
-| Token                        | Value                  | Utility                   | Status      |
-|------------------------------|------------------------|---------------------------|-------------|
-| `--color-status-todo`        | `oklch(60% 0.03 260)`  | `bg-status-todo`          | To Do       |
-| `--color-status-in-progress` | `oklch(62% 0.13 70)`   | `bg-status-in-progress`   | In Progress |
-| `--color-status-done`        | `oklch(60% 0.14 150)`  | `bg-status-done`          | Done        |
+| Token                        | Light value           | Dark value             | Utility                 | Status      |
+| ---------------------------- | --------------------- | ---------------------- | ----------------------- | ----------- |
+| `--color-status-todo`        | `oklch(60% 0.03 260)` | `oklch(67% 0.028 260)` | `bg-status-todo`        | To Do       |
+| `--color-status-in-progress` | `oklch(62% 0.13 70)`  | `oklch(76% 0.13 78)`   | `bg-status-in-progress` | In Progress |
+| `--color-status-done`        | `oklch(60% 0.14 150)` | `oklch(74% 0.13 155)`  | `bg-status-done`        | Done        |
 
 ### Focus and drag-and-drop
 
-| Token                  | Value                    | Utility                  | Used for                                    |
-|------------------------|--------------------------|--------------------------|---------------------------------------------|
-| `--color-focus-ring`   | `oklch(56% 0.18 255)`    | `outline-focus-ring`     | Keyboard focus ring on every control        |
-| `--color-drop-surface` | `oklch(95.5% 0.02 277)`  | `bg-drop-surface`        | Background of the column under a dragged card |
-| `--color-drop-accent`  | `oklch(55% 0.2 277)`     | `outline-drop-accent`    | Dashed outline of that column               |
+| Token                  | Light value             | Dark value             | Utility               | Used for                                      |
+| ---------------------- | ----------------------- | ---------------------- | --------------------- | --------------------------------------------- |
+| `--color-focus-ring`   | `oklch(56% 0.18 255)`   | `oklch(78% 0.105 251)` | `outline-focus-ring`  | Keyboard focus ring on every control          |
+| `--color-drop-surface` | `oklch(95.5% 0.02 277)` | `oklch(29% 0.043 278)` | `bg-drop-surface`     | Background of the column under a dragged card |
+| `--color-drop-accent`  | `oklch(55% 0.2 277)`    | `oklch(76% 0.118 278)` | `outline-drop-accent` | Dashed outline of that column                 |
 
 ### Contrast
 
-| Foreground     | Background      | Ratio   | Requirement            |
-|----------------|-----------------|---------|------------------------|
-| `ink`          | `surface`       | 16.4:1  | Text, 4.5:1            |
-| `ink`          | `surface-muted` | 14.9:1  | Text, 4.5:1            |
-| `ink-muted`    | `surface`       | 6.5:1   | Text, 4.5:1            |
-| `ink-muted`    | `surface-muted` | 5.9:1   | Text, 4.5:1            |
-| `ink-muted`    | `drop-surface`  | 5.7:1   | Text, 4.5:1            |
-| `ink-inverse`  | `primary`       | 6.3:1   | Text, 4.5:1            |
-| `ink-inverse`  | `danger`        | 5.4:1   | Text, 4.5:1            |
-| `danger`       | `surface`       | 5.4:1   | Text, 4.5:1            |
-| `border-strong`| `surface`       | 3.4:1   | Input border, 3:1      |
-| `focus-ring`   | `surface`       | 4.7:1   | Focus indicator, 3:1   |
-| `focus-ring`   | `canvas`        | 4.5:1   | Focus indicator, 3:1   |
-| `focus-ring`   | `surface-muted` | 4.3:1   | Focus indicator, 3:1   |
-| `drop-accent`  | `drop-surface`  | 4.5:1   | Drop outline, 3:1      |
+| Foreground      | Background      | Light ratio | Dark ratio | Requirement          |
+| --------------- | --------------- | ----------- | ---------- | -------------------- |
+| `ink`           | `surface`       | 16.4:1      | 12.24:1    | Text, 4.5:1          |
+| `ink`           | `surface-muted` | 14.9:1      | 14.52:1    | Text, 4.5:1          |
+| `ink-muted`     | `surface`       | 6.5:1       | 6.33:1     | Text, 4.5:1          |
+| `ink-muted`     | `surface-muted` | 5.9:1       | 7.51:1     | Text, 4.5:1          |
+| `ink-muted`     | `drop-surface`  | 5.7:1       | 6.17:1     | Text, 4.5:1          |
+| `ink-inverse`   | `primary`       | 6.3:1       | 8.85:1     | Text, 4.5:1          |
+| `ink-inverse`   | `danger`        | 5.4:1       | 7.62:1     | Text, 4.5:1          |
+| `danger`        | `surface`       | 5.4:1       | 5.72:1     | Text, 4.5:1          |
+| `border-strong` | `surface`       | 3.4:1       | 3.85:1     | Input border, 3:1    |
+| `focus-ring`    | `surface`       | 4.7:1       | 7.33:1     | Focus indicator, 3:1 |
+| `focus-ring`    | `canvas`        | 4.5:1       | 9.52:1     | Focus indicator, 3:1 |
+| `focus-ring`    | `surface-muted` | 4.3:1       | 8.69:1     | Focus indicator, 3:1 |
+| `drop-accent`   | `drop-surface`  | 4.5:1       | 6.48:1     | Drop outline, 3:1    |
 
 The focus ring sits outside the control (see [Focus ring](#focus-ring)), so it is measured against the background
 around the control, not against the button colour.
+
+In dark mode, the secondary button border has 3.22:1 contrast against its hover surface.
 
 ## Typography
 
@@ -382,7 +380,8 @@ A two-option switch in the header that sets the card style for the whole board.
 - Option: `rounded-segment px-segment-x py-segment-y text-label cursor-pointer`. The radio input itself is visually
   hidden; the label is the visible option.
   - Unselected: `text-ink-muted`, hover `text-ink`.
-  - Selected: `bg-surface text-ink shadow-segment`.
+  - Selected in light mode: `bg-surface text-ink shadow-segment`.
+  - Selected in dark mode: `bg-surface text-ink` with a 1px inset edge in `border-strong`.
   - Keyboard focus: the [focus ring](#focus-ring) is drawn on the label of the focused option
     (`has-focus-visible:`).
 
@@ -555,144 +554,3 @@ To move a task with the keyboard, focus its card and press <kbd>Enter</kbd> or <
 ### Empty column
 
 See [Empty column](#empty-column).
-
-## Not designed
-
-These are out of scope in `APP_DESCRIPTION.md` or the UI foundation issue, so the spec has no place for them:
-
-- Choosing, creating or showing more than one board; there is no board picker.
-- Adding, removing, renaming or reordering columns; custom statuses.
-- Rich text, Markdown, HTML or attachments in descriptions.
-- Showing dates, history or who changed a task; time zones.
-- Dark mode, internationalisation and localisation. Texts are in English.
-- Saving the card style; it resets to normal on reload.
-
-## All tokens
-
-The complete `@theme` block in `src/index.css`.
-
-```css
-@theme {
-  /* Colours: surfaces and borders */
-  --color-canvas: oklch(98.5% 0.003 260);
-  --color-surface: oklch(100% 0 0);
-  --color-surface-muted: oklch(96.5% 0.006 260);
-  --color-surface-hover: oklch(95% 0.008 260);
-  --color-border: oklch(91% 0.008 260);
-  --color-border-strong: oklch(64% 0.015 260);
-  --color-backdrop: oklch(24% 0.02 260 / 45%);
-
-  /* Colours: text */
-  --color-ink: oklch(24% 0.02 260);
-  --color-ink-muted: oklch(48% 0.02 260);
-  --color-ink-inverse: oklch(100% 0 0);
-
-  /* Colours: actions */
-  --color-primary: oklch(51% 0.23 277);
-  --color-primary-hover: oklch(45% 0.21 277);
-  --color-danger: oklch(55% 0.2 27);
-  --color-danger-hover: oklch(48% 0.18 27);
-
-  /* Colours: status accents */
-  --color-status-todo: oklch(60% 0.03 260);
-  --color-status-in-progress: oklch(62% 0.13 70);
-  --color-status-done: oklch(60% 0.14 150);
-
-  /* Colours: focus and drag-and-drop */
-  --color-focus-ring: oklch(56% 0.18 255);
-  --color-drop-surface: oklch(95.5% 0.02 277);
-  --color-drop-accent: oklch(55% 0.2 277);
-
-  /* Typography */
-  --font-sans: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-
-  --text-board-title: 1.5rem;
-  --text-board-title--line-height: 2rem;
-  --text-board-title--font-weight: 600;
-  --text-dialog-title: 1.125rem;
-  --text-dialog-title--line-height: 1.75rem;
-  --text-dialog-title--font-weight: 600;
-  --text-column-title: 0.875rem;
-  --text-column-title--line-height: 1.25rem;
-  --text-column-title--font-weight: 600;
-  --text-card-title: 0.875rem;
-  --text-card-title--line-height: 1.25rem;
-  --text-card-title--font-weight: 500;
-  --text-card-description: 0.8125rem;
-  --text-card-description--line-height: 1.125rem;
-  --text-card-description--font-weight: 400;
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.25rem;
-  --text-body--font-weight: 400;
-  --text-label: 0.875rem;
-  --text-label--line-height: 1.25rem;
-  --text-label--font-weight: 500;
-  --text-input: 1rem;
-  --text-input--line-height: 1.5rem;
-  --text-input--font-weight: 400;
-  --text-button: 0.875rem;
-  --text-button--line-height: 1.25rem;
-  --text-button--font-weight: 500;
-  --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.125rem;
-  --text-caption--font-weight: 400;
-
-  /* Spacing */
-  --spacing-page: 1.5rem;
-  --spacing-section: 1.5rem;
-  --spacing-toolbar: 0.75rem;
-  --spacing-columns: 1rem;
-  --spacing-column-inset: 0.75rem;
-  --spacing-column-stack: 0.75rem;
-  --spacing-heading: 0.5rem;
-  --spacing-status-dot: 0.5rem;
-  --spacing-cards: 0.5rem;
-  --spacing-card-x: 0.75rem;
-  --spacing-card-y: 0.5rem;
-  --spacing-card-y-relaxed: 0.75rem;
-  --spacing-card-stack: 0.25rem;
-  --spacing-empty-y: 1.5rem;
-  --spacing-button-x: 1rem;
-  --spacing-button-y: 0.5rem;
-  --spacing-input-x: 0.75rem;
-  --spacing-input-y: 0.5rem;
-  --spacing-field: 0.375rem;
-  --spacing-fields: 1rem;
-  --spacing-dialog-inset: 1.5rem;
-  --spacing-dialog-stack: 1.25rem;
-  --spacing-actions: 0.5rem;
-  --spacing-segment-inset: 0.125rem;
-  --spacing-segment-x: 0.75rem;
-  --spacing-segment-y: 0.375rem;
-
-  /* Sizes */
-  --container-board: 80rem;
-  --container-column: 16rem;
-  --container-dialog: 32rem;
-  --container-dialog-sm: 26rem;
-
-  /* Radius */
-  --radius-control: 0.375rem;
-  --radius-segment: 0.25rem;
-  --radius-card: 0.5rem;
-  --radius-column: 0.75rem;
-  --radius-dialog: 0.75rem;
-
-  /* Shadows */
-  --shadow-card: 0 1px 2px 0 oklch(24% 0.02 260 / 8%);
-  --shadow-card-hover: 0 2px 6px 0 oklch(24% 0.02 260 / 12%);
-  --shadow-card-drag: 0 8px 20px -4px oklch(24% 0.02 260 / 20%);
-  --shadow-segment: 0 1px 2px 0 oklch(24% 0.02 260 / 10%);
-  --shadow-dialog: 0 20px 48px -12px oklch(24% 0.02 260 / 30%);
-
-  /* Other */
-  --opacity-dragged: 50%;
-  --opacity-disabled: 50%;
-  --line-clamp-card-title: 2;
-  --line-clamp-card-description: 3;
-  --outline-width-focus: 2px;
-  --outline-offset-focus: 2px;
-  --outline-width-drop: 2px;
-  --outline-offset-drop: -2px;
-}
-```

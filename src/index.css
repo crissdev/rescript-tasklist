@@ -111,7 +111,7 @@
   --shadow-card: 0 1px 2px 0 oklch(24% 0.02 260 / 8%);
   --shadow-card-hover: 0 2px 6px 0 oklch(24% 0.02 260 / 12%);
   --shadow-card-drag: 0 8px 20px -4px oklch(24% 0.02 260 / 20%);
-  --shadow-segment: 0 1px 2px 0 oklch(24% 0.02 260 / 10%);
+  --shadow-segment: var(--card-style-selection-shadow, 0 1px 2px 0 oklch(24% 0.02 260 / 10%));
   --shadow-dialog: 0 20px 48px -12px oklch(24% 0.02 260 / 30%);
 
   /* Other */
@@ -123,4 +123,40 @@
   --outline-offset-focus: 2px;
   --outline-width-drop: 2px;
   --outline-offset-drop: -2px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Colours: surfaces and borders */
+  --color-canvas: oklch(17.5% 0.014 260);
+  --color-surface: oklch(28% 0.018 260);
+  --color-surface-muted: oklch(22% 0.016 260);
+  --color-surface-hover: oklch(33% 0.022 260);
+  --color-border: oklch(38% 0.021 260);
+  --color-border-strong: oklch(61% 0.027 260);
+  --color-backdrop: oklch(10% 0.012 260 / 68%);
+
+  /* Colours: text */
+  --color-ink: oklch(94% 0.013 260);
+  --color-ink-muted: oklch(74% 0.026 260);
+  --color-ink-inverse: oklch(16% 0.025 260);
+
+  /* Colours: actions */
+  --color-primary: oklch(76% 0.122 278);
+  --color-primary-hover: oklch(82% 0.089 278);
+  --color-danger: oklch(73% 0.148 24);
+  --color-danger-hover: oklch(80% 0.111 24);
+
+  /* Colours: status accents */
+  --color-status-todo: oklch(67% 0.028 260);
+  --color-status-in-progress: oklch(76% 0.13 78);
+  --color-status-done: oklch(74% 0.13 155);
+
+  /* Colours: focus and drag-and-drop */
+  --color-focus-ring: oklch(78% 0.105 251);
+  --color-drop-surface: oklch(29% 0.043 278);
+  --color-drop-accent: oklch(76% 0.118 278);
+
+  --card-style-selection-shadow: inset 0 0 0 1px var(--color-border-strong);
 }
