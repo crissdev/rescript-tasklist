@@ -4,7 +4,10 @@ let make = (
   ~description="",
   ~style: CardStyle.t=Normal,
   ~isDragging=false,
+  ~insertionMarker=?,
   ~onDragStart=?,
+  ~onDragOver=?,
+  ~onDrop=?,
   ~onClick=?,
   ~buttonRef=?,
 ) => {
@@ -25,13 +28,15 @@ let make = (
     "shadow-card hover:shadow-card-hover"
   }
 
-  <li>
+  <li className="relative">
     <button
       type_="button"
       ref=?buttonRef
       ariaLabel=title
       draggable={onDragStart->Option.isSome}
       ?onDragStart
+      ?onDragOver
+      ?onDrop
       ?onClick
       dataTestId="task-card"
       className={`w-full rounded-card border border-border bg-surface px-card-x text-left focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-focus-ring ${elevation} ${layout} ${dragCursor}`}
@@ -49,5 +54,18 @@ let make = (
       | Normal | Relaxed => React.null
       }}
     </button>
+    {insertionMarker
+    ->Option.map(side => {
+      let position = switch side {
+      | #above => "top-0 -translate-y-full"
+      | #below => "bottom-0 translate-y-full"
+      }
+      <span
+        ariaHidden=true
+        dataTestId="task-insertion-marker"
+        className={`pointer-events-none absolute inset-x-0 h-0.5 rounded-full bg-drop-accent ${position}`}
+      />
+    })
+    ->Option.getOr(React.null)}
   </li>
 }

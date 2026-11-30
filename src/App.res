@@ -1,5 +1,6 @@
 type editPhase = Editing | ConfirmingDelete | Closed | Deleted
 type editSelection = {id: string, phase: editPhase}
+type dropTarget = {status: Task.status, placement: TaskState.placement}
 
 @react.component
 let make = (~onMount=?) => {
@@ -90,12 +91,12 @@ let make = (~onMount=?) => {
     let transfer = event->HtmlDrag.dataTransfer
     transfer->HtmlDrag.setData("application/x-task-list-card", "task")
     transfer->HtmlDrag.setEffectAllowed("move")
-    activeDrag.current = Some((task.id, task.status))
+    activeDrag.current = Some(task.id)
   }
   // The first drag event occurs after the browser has captured the drag preview.
   let showDraggedCard = () =>
     switch activeDrag.current {
-    | Some((id, _)) => setDraggedTaskId(_ => Some(id))
+    | Some(id) => setDraggedTaskId(_ => Some(id))
     | None => ()
     }
   let endDrag = () => {
@@ -103,36 +104,41 @@ let make = (~onMount=?) => {
     setDraggedTaskId(_ => None)
     setDropTarget(_ => None)
   }
-  let allowDrop = (status, event) =>
+  let allowDrop = (status, placement, event) =>
     switch activeDrag.current {
-    | Some((_, source)) if source != status =>
+    | Some(_) =>
       ReactEvent.Mouse.preventDefault(event)
       event->HtmlDrag.dataTransfer->HtmlDrag.setDropEffect("move")
-      setDropTarget(_ => Some(status))
-    | _ => ()
+      setDropTarget(current => {
+        let target = Some({status, placement})
+        if current == target {
+          current
+        } else {
+          target
+        }
+      })
+    | None => ()
     }
   let leaveColumn = (status, event) => {
     if event->HtmlDrag.leavesTarget {
       setDropTarget(current =>
-        if current == Some(status) {
-          None
-        } else {
-          current
+        switch current {
+        | Some(target) if target.status == status => None
+        | _ => current
         }
       )
     }
   }
-  let dropTask = (status, event) => {
+  let dropTask = (status, placement, event) =>
     switch activeDrag.current {
-    | Some((id, source)) if source != status =>
+    | Some(id) =>
       ReactEvent.Mouse.preventDefault(event)
       endDrag()
-      if dispatch(Move({id, status, date: Date.make()}))->Result.isError {
+      if dispatch(Move({id, status, placement, date: Date.make()}))->Result.isError {
         setErrorMessage(_ => Some("The task could not be moved. Please try again."))
       }
-    | _ => ()
+    | None => ()
     }
-  }
 
   <main className="flex min-h-screen flex-col bg-canvas p-page text-ink">
     <div className="mx-auto flex w-full max-w-board flex-1 flex-col gap-section">
@@ -165,26 +171,27 @@ let make = (~onMount=?) => {
         className="flex flex-1 items-stretch gap-columns overflow-x-auto focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-focus-ring"
       >
         {Board.columns(board)
-        ->Array.map(status =>
-          <div
-            key={Task.statusLabel(status)}
-            className="flex min-w-column flex-1 flex-col"
-            onDragOver={allowDrop(status, _)}
-            onDragLeave={leaveColumn(status, _)}
-            onDrop={dropTask(status, _)}
-          >
+        ->Array.map(status => {
+          let dropPlacement = switch dropTarget {
+          | Some(target) if target.status == status => Some(target.placement)
+          | _ => None
+          }
+          <div key={Task.statusLabel(status)} className="flex min-w-column flex-1 flex-col">
             <Column
               status
               cardStyle
               tasks={Board.tasksForColumn(status, state.tasks)}
-              isDropTarget={dropTarget == Some(status)}
+              ?dropPlacement
+              onDragOver={(placement, event) => allowDrop(status, placement, event)}
+              onDragLeave={leaveColumn(status, _)}
+              onDrop={(placement, event) => dropTask(status, placement, event)}
               ?draggedTaskId
               onCardDragStart=startDrag
               onCardClick=openEdit
               ?selectedCardRef
             />
           </div>
-        )
+        })
         ->React.array}
       </div>
     </div>

@@ -13,12 +13,16 @@ let make = (~children) => {
   let savedState = React.useRef(state)
   let dispatch = React.useCallback0(action => {
     let nextState = TaskState.reducer(savedState.current, action)
-    switch LocalStorage.write(storageKey, TaskCodec.encode(nextState.tasks)) {
-    | Ok() =>
-      savedState.current = nextState
-      setState(_ => nextState)
+    if nextState === savedState.current {
       Ok()
-    | Error(error) => Error(error)
+    } else {
+      switch LocalStorage.write(storageKey, TaskCodec.encode(nextState.tasks)) {
+      | Ok() =>
+        savedState.current = nextState
+        setState(_ => nextState)
+        Ok()
+      | Error(error) => Error(error)
+      }
     }
   })
   <TaskContext.Provider value={Some({state, dispatch})}> {children} </TaskContext.Provider>
