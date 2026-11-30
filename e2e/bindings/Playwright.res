@@ -163,6 +163,9 @@ module Expect = {
     external not: t => t = "not"
 
     @send
+    external toBeChecked: t => promise<unit> = "toBeChecked"
+
+    @send
     external toBeFocused: t => promise<unit> = "toBeFocused"
 
     @send

@@ -85,7 +85,7 @@ test(
 )
 
 test(
-  "shows a task description in relaxed style and resets the selection on reload",
+  "restores both card styles after reload",
   withFixtures(async ({page}) => {
     await page->Page.goto("/")
     await page->Page.getByTestId("new-task")->Locator.click
@@ -102,16 +102,25 @@ test(
     let card = page->Page.getByTestId("task-card")
     await card->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
 
-    await page->Page.getByTestId("card-style-normal")->Locator.press("ArrowRight")
-    await page
-    ->Page.getByTestId("card-style-relaxed")
-    ->Expect.Locator.expect
-    ->Expect.Locator.toBeFocused
+    let normal = page->Page.getByTestId("card-style-normal")
+    let relaxed = page->Page.getByTestId("card-style-relaxed")
+    await normal->Expect.Locator.expect->Expect.Locator.toBeChecked
+    await normal->Locator.press("ArrowRight")
+    await relaxed->Expect.Locator.expect->Expect.Locator.toBeFocused
     await card
     ->Expect.Locator.expect
     ->Expect.Locator.toHaveText("Prepare releaseReview the change log")
 
     await page->Page.reload
+    await relaxed->Expect.Locator.expect->Expect.Locator.toBeChecked
+    await card
+    ->Expect.Locator.expect
+    ->Expect.Locator.toHaveText("Prepare releaseReview the change log")
+
+    await relaxed->Locator.press("ArrowLeft")
+    await card->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
+    await page->Page.reload
+    await normal->Expect.Locator.expect->Expect.Locator.toBeChecked
     await card->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
   }),
 )
