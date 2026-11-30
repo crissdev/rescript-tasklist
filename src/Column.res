@@ -1,5 +1,5 @@
 @react.component
-let make = (~status: Task.status, ~tasks: array<Task.t>) => {
+let make = (~status: Task.status, ~tasks: array<Task.t>, ~cardStyle: CardStyle.t=Normal) => {
   let headingId = React.useId()
   let (dotClass, testId) = switch status {
   | Todo => ("bg-status-todo", "column-todo")
@@ -24,7 +24,13 @@ let make = (~status: Task.status, ~tasks: array<Task.t>) => {
       </p>
     } else {
       <ul className="flex flex-col gap-cards">
-        {tasks->Array.map(task => <TaskCard key={task.id} title={task.title} />)->React.array}
+        {tasks
+        ->Array.map(task =>
+          <TaskCard
+            key={task.id} title={task.title} description={task.description} style={cardStyle}
+          />
+        )
+        ->React.array}
       </ul>
     }}
   </section>

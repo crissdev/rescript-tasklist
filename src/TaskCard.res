@@ -1,11 +1,25 @@
 @react.component
-let make = (~title: string) => {
+let make = (~title: string, ~description="", ~style: CardStyle.t=Normal) => {
+  let layout = switch style {
+  | Normal => "py-card-y"
+  | Relaxed => "flex flex-col gap-card-stack py-card-y-relaxed"
+  }
+
   <li
     dataTestId="task-card"
-    className="w-full rounded-card border border-border bg-surface px-card-x py-card-y text-left shadow-card"
+    className={`w-full rounded-card border border-border bg-surface px-card-x text-left shadow-card ${layout}`}
   >
     <p className="line-clamp-card-title text-card-title text-ink wrap-anywhere">
       {React.string(title)}
     </p>
+    {switch style {
+    | Relaxed if description->String.trim != "" =>
+      <p
+        className="line-clamp-card-description text-card-description text-ink-muted whitespace-pre-line wrap-anywhere"
+      >
+        {React.string(description)}
+      </p>
+    | Normal | Relaxed => React.null
+    }}
   </li>
 }
