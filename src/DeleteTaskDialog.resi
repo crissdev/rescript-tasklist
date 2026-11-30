@@ -4,4 +4,5 @@ let make: (
   ~taskTitle: string,
   ~onConfirm: unit => unit,
   ~onClose: unit => unit,
+  ~confirmButtonRef: ReactDOM.Ref.t=?,
 ) => Jsx.element

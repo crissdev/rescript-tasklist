@@ -1,5 +1,5 @@
 @react.component
-let make = (~isOpen, ~onClose, ~onCreate) => {
+let make = (~isOpen, ~onClose, ~onCreate, ~submitButtonRef=?) => {
   // A controlled close also queues a native close event. The parent already handled it.
   let handleNativeClose = () => {
     if isOpen {
@@ -13,7 +13,7 @@ let make = (~isOpen, ~onClose, ~onCreate) => {
         onSubmit=onCreate
         actions={<>
           <Button variant=#secondary onClick={_ => onClose()}> {React.string("Cancel")} </Button>
-          <Button type_=#submit> {React.string("Create")} </Button>
+          <Button type_=#submit buttonRef=?submitButtonRef> {React.string("Create")} </Button>
         </>}
       />
     } else {

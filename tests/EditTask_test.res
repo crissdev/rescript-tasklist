@@ -17,7 +17,8 @@ let renderBoard = () => {
   )
 }
 
-let column = (locator, name) => locator->Locator.getByRole(#region, ~options={name, exact: true})
+let column = (locator, name, ~includeHidden=false) =>
+  locator->Locator.getByRole(#region, ~options={name, exact: true, includeHidden})
 let button = (locator, name) => locator->Locator.getByRole(#button, ~options={name, exact: true})
 let dialog = locator =>
   locator->Locator.getByRole(
@@ -108,22 +109,38 @@ test("a blank title keeps the editor open without changing the task", async () =
   TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTask))
 })
 
-test("a failed write keeps the draft open and the stored task unchanged", async () => {
+test("a failed edit keeps the draft and original card until a retry succeeds", async () => {
   let {locator} = await renderBoard()
   let form = locator->dialog
+  let save = form->button("Save")
+  let message = "The task could not be saved. Please try again."
+  let error = locator->Locator.getByRole(#dialog, ~options={name: message, exact: true})
+  let todoCard = locator->column("To Do", ~includeHidden=true)->Locator.getByTestId("task-card")
+  let doneCard = locator->column("Done", ~includeHidden=true)->Locator.getByTestId("task-card")
   TestStorage.failWrites()
 
   await locator->column("To Do")->button("Write the spec")->Locator.click
   await form->title->Locator.fill("Review the spec")
   await form->description->Locator.fill("Check the examples")
   await UserEvent.selectOptions(form->status, "Done")
-  await form->button("Save")->Locator.click
+  await save->Locator.click
+  await error->Locator.getByRole(#paragraph)->Expect.element->Expect.toHaveTextContent(message)
+  await todoCard->Expect.element->Expect.toHaveTextContent("Write the spec")
+  await doneCard->Expect.element->Expect.not->Expect.toBeInTheDocument
+  TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTask))
 
-  await form->Expect.element->Expect.toBeVisible
+  await error->button("OK")->Locator.click
+  await save->Expect.element->Expect.toHaveFocus
   await form->title->Expect.element->Expect.toHaveValue("Review the spec")
   await form->description->Expect.element->Expect.toHaveValue("Check the examples")
   await form->status->Expect.element->Expect.toHaveDisplayValue("Done")
-  TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTask))
+
+  Mock.restoreAll()
+  await save->Locator.click
+  await form->Expect.element->Expect.not->Expect.toBeVisible
+  await locator->button("OK")->Expect.element->Expect.not->Expect.toBeInTheDocument
+  await todoCard->Expect.element->Expect.not->Expect.toBeInTheDocument
+  await doneCard->Expect.element->Expect.toHaveTextContent("Review the spec")
 })
 
 let deleteDialog = locator =>
@@ -184,5 +201,47 @@ test("confirming deletion closes both dialogs and focuses New task", async () =>
   await form->Expect.element->Expect.not->Expect.toBeVisible
   await card->Expect.element->Expect.not->Expect.toBeInTheDocument
   await locator->button("New task")->Expect.element->Expect.toHaveFocus
+  TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some("[]"))
+})
+
+test("a failed delete keeps the confirmation and task until a retry succeeds", async () => {
+  let {locator} = await renderBoard()
+  let card = locator->Locator.getByTestId("task-card")
+  let form = locator->dialog
+  let confirmation = locator->deleteDialog
+  let confirm = confirmation->button("Delete")
+  let message = "The task could not be deleted. Please try again."
+  let error = locator->Locator.getByRole(#dialog, ~options={name: message, exact: true})
+  TestStorage.failWrites()
+
+  await card->Locator.click
+  await form->title->Locator.fill("Draft title")
+  await form->button("Delete")->Locator.click
+  await confirm->Locator.click
+  await error->Locator.getByRole(#paragraph)->Expect.element->Expect.toHaveTextContent(message)
+  await card->Expect.element->Expect.toHaveTextContent("Write the spec")
+  TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTask))
+
+  await UserEvent.keyboard("{Escape}")
+  await confirm->Expect.element->Expect.toHaveFocus
+  await confirmation
+  ->Locator.getByRole(#paragraph)
+  ->Expect.element
+  ->Expect.toHaveTextContent(
+    "“Write the spec” will be removed from the board. This can't be undone.",
+  )
+  await confirmation->button("Cancel")->Locator.click
+  await form->title->Expect.element->Expect.toHaveValue("Draft title")
+  await form->button("Delete")->Locator.click
+  await confirm->Locator.click
+  await error->button("OK")->Locator.click
+  await confirm->Expect.element->Expect.toHaveFocus
+
+  Mock.restoreAll()
+  await confirm->Locator.click
+  await confirmation->Expect.element->Expect.not->Expect.toBeVisible
+  await form->Expect.element->Expect.not->Expect.toBeVisible
+  await locator->button("OK")->Expect.element->Expect.not->Expect.toBeInTheDocument
+  await card->Expect.element->Expect.not->Expect.toBeInTheDocument
   TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some("[]"))
 })
