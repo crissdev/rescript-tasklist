@@ -1,2 +1,2 @@
 @react.component
-let make: unit => Jsx.element
+let make: (~onMount: unit => unit=?, unit) => Jsx.element
