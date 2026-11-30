@@ -125,6 +125,11 @@
   --outline-offset-drop: -2px;
 }
 
+:root {
+  color-scheme: light;
+  background-color: var(--color-canvas);
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
 

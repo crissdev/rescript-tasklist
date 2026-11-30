@@ -167,6 +167,7 @@ let make = (~onMount=?) => {
           {React.string(Board.name(board))}
         </h1>
         <div className="flex flex-wrap items-center gap-toolbar">
+          <ThemeToggle />
           <CardStyleSwitch cardStyle onChange={changeCardStyle} />
           <Button
             dataTestId="new-task"
