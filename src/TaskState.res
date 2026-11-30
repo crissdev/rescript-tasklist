@@ -3,6 +3,7 @@ type t = {tasks: array<Task.t>}
 type action =
   | Create({id: string, title: string, description: string, date: Date.t})
   | Update({id: string, title: string, description: string, status: Task.status, date: Date.t})
+  | Move({id: string, status: Task.status, date: Date.t})
   | Delete(string)
 
 let initial = {tasks: []}
@@ -18,6 +19,20 @@ let reducer = (state, action) =>
         tasks: state.tasks->Array.map(task =>
           if task.id == id {
             Task.update(task, ~title, ~description, ~status, ~date)
+          } else {
+            task
+          }
+        ),
+      }
+    } else {
+      state
+    }
+  | Move({id, status, date}) =>
+    if state.tasks->Array.some(task => task.id == id && task.status != status) {
+      {
+        tasks: state.tasks->Array.map(task =>
+          if task.id == id {
+            {...task, status, modifiedDate: date}
           } else {
             task
           }

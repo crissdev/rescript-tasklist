@@ -61,6 +61,9 @@ module Locator = {
   }
 
   @send
+  external dropTo: (t, t) => promise<unit> = "dropTo"
+
+  @send
   external click: (t, ~options: clickOptions=?) => promise<unit> = "click"
 
   // Replaces the value of an input or textarea with the given text.

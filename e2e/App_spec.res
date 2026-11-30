@@ -115,3 +115,64 @@ test(
     await card->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
   }),
 )
+
+test(
+  "dragging between columns highlights the target and saves the move",
+  withFixtures(async ({page}) => {
+    await page->Page.goto("/")
+    let clock = page->Page.clock
+    await clock->Clock.setFixedTime("2026-01-02T03:04:05.000Z")
+    await page->Page.getByTestId("new-task")->Locator.click
+    let dialog = page->Page.getByRole(#dialog, ~options={name: "New task", exact: true})
+    await dialog
+    ->Locator.getByRole(#textbox, ~options={name: "Title", exact: true})
+    ->Locator.fill("Prepare release")
+    await dialog->Locator.getByRole(#button, ~options={name: "Create", exact: true})->Locator.click
+
+    let todo = page->Page.getByTestId("column-todo")
+    let inProgress = page->Page.getByTestId("column-in-progress")
+    let done = page->Page.getByTestId("column-done")
+    let card = todo->Locator.getByTestId("task-card")
+    await clock->Clock.setFixedTime("2026-01-03T04:05:06.000Z")
+
+    await card->Locator.dragTo(todo)
+    await card->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
+    let unchanged = await page->Page.evaluateBool(`
+      (() => {
+        const [task] = JSON.parse(localStorage.getItem("task-list.tasks.v1"));
+        return task.status === "todo" && task.modifiedDate === "2026-01-02T03:04:05.000Z";
+      })()
+    `)
+    unchanged->Expect.bool->Expect.toBe(true)
+
+    let mouse = page->Page.mouse
+    await card->Locator.hover
+    await mouse->Mouse.down
+    await inProgress->Locator.hover
+    await inProgress->Locator.hover
+    await inProgress->Expect.Locator.expect->Expect.Locator.toHaveCSS("outline-style", "dashed")
+    await card->Expect.Locator.expect->Expect.Locator.toHaveCSS("opacity", "0.5")
+    await done->Locator.hover
+    await done->Locator.hover
+    await done->Expect.Locator.expect->Expect.Locator.toHaveCSS("outline-style", "dashed")
+    await inProgress->Expect.Locator.expect->Expect.Locator.toHaveCSS("outline-style", "none")
+    await mouse->Mouse.up
+
+    await card->Expect.Locator.expect->Expect.Locator.toHaveCount(0)
+    let movedCard = done->Locator.getByTestId("task-card")
+    await movedCard->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
+    await movedCard->Expect.Locator.expect->Expect.Locator.toHaveCSS("opacity", "1")
+    await done->Expect.Locator.expect->Expect.Locator.toHaveCSS("outline-style", "none")
+    let dateUpdated = await page->Page.evaluateBool(`
+      (() => {
+        const [task] = JSON.parse(localStorage.getItem("task-list.tasks.v1"));
+        return task.createdDate === "2026-01-02T03:04:05.000Z" &&
+          task.modifiedDate === "2026-01-03T04:05:06.000Z";
+      })()
+    `)
+    dateUpdated->Expect.bool->Expect.toBe(true)
+
+    await page->Page.reload
+    await movedCard->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
+  }),
+)

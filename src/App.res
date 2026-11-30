@@ -3,6 +3,10 @@ let make = () => {
   let headingId = React.useId()
   let (cardStyle, setCardStyle) = React.useState(() => CardStyle.Normal)
   let (isCreateOpen, setIsCreateOpen) = React.useState(() => false)
+  let activeDrag = React.useRef(None)
+  let (draggedTaskId, setDraggedTaskId) = React.useState(() => None)
+  let (dropTarget, setDropTarget) = React.useState(() => None)
+  let (moveFailed, setMoveFailed) = React.useState(() => false)
   let {state, dispatch} = switch TaskContext.use() {
   | Some(context) => context
   | None => failwith("App requires TaskProvider")
@@ -12,6 +16,54 @@ let make = () => {
   let createTask = (~title, ~description) => {
     dispatch(Create({id: Crypto.randomUUID(), title, description, date: Date.make()}))->ignore
     closeCreate()
+  }
+
+  let startDrag = (task: Task.t, event) => {
+    let transfer = event->HtmlDrag.dataTransfer
+    transfer->HtmlDrag.setData("application/x-task-list-card", "task")
+    transfer->HtmlDrag.setEffectAllowed("move")
+    activeDrag.current = Some((task.id, task.status))
+  }
+  // The first drag event occurs after the browser has captured the drag preview.
+  let showDraggedCard = () =>
+    switch activeDrag.current {
+    | Some((id, _)) => setDraggedTaskId(_ => Some(id))
+    | None => ()
+    }
+  let endDrag = () => {
+    activeDrag.current = None
+    setDraggedTaskId(_ => None)
+    setDropTarget(_ => None)
+  }
+  let allowDrop = (status, event) =>
+    switch activeDrag.current {
+    | Some((_, source)) if source != status =>
+      ReactEvent.Mouse.preventDefault(event)
+      event->HtmlDrag.dataTransfer->HtmlDrag.setDropEffect("move")
+      setDropTarget(_ => Some(status))
+    | _ => ()
+    }
+  let leaveColumn = (status, event) => {
+    if event->HtmlDrag.leavesTarget {
+      setDropTarget(current =>
+        if current == Some(status) {
+          None
+        } else {
+          current
+        }
+      )
+    }
+  }
+  let dropTask = (status, event) => {
+    switch activeDrag.current {
+    | Some((id, source)) if source != status =>
+      ReactEvent.Mouse.preventDefault(event)
+      endDrag()
+      if dispatch(Move({id, status, date: Date.make()}))->Result.isError {
+        setMoveFailed(_ => true)
+      }
+    | _ => ()
+    }
   }
 
   <main className="flex min-h-screen flex-col bg-canvas p-page text-ink">
@@ -36,17 +88,37 @@ let make = () => {
         dataTestId="board-columns"
         ariaLabelledby={headingId}
         tabIndex=0
+        onDrag={_ => showDraggedCard()}
+        onDragEnd={_ => endDrag()}
         className="flex flex-1 items-stretch gap-columns overflow-x-auto focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-focus-ring"
       >
         {Board.columns(board)
         ->Array.map(status =>
-          <div key={Task.statusLabel(status)} className="flex min-w-column flex-1 flex-col">
-            <Column status cardStyle tasks={Board.tasksForColumn(status, state.tasks)} />
+          <div
+            key={Task.statusLabel(status)}
+            className="flex min-w-column flex-1 flex-col"
+            onDragOver={allowDrop(status, _)}
+            onDragLeave={leaveColumn(status, _)}
+            onDrop={dropTask(status, _)}
+          >
+            <Column
+              status
+              cardStyle
+              tasks={Board.tasksForColumn(status, state.tasks)}
+              isDropTarget={dropTarget == Some(status)}
+              ?draggedTaskId
+              onCardDragStart=startDrag
+            />
           </div>
         )
         ->React.array}
       </div>
     </div>
     <CreateTaskDialog isOpen={isCreateOpen} onClose={closeCreate} onCreate={createTask} />
+    <ErrorDialog
+      isOpen=moveFailed
+      message="The task could not be moved. Please try again."
+      onClose={() => setMoveFailed(_ => false)}
+    />
   </main>
 }

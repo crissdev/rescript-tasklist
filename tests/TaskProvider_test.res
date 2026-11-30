@@ -120,3 +120,27 @@ test("dispatches before the next render build on the latest successful save", as
   ->Expect.value
   ->Expect.toEqual(Some(JSON.parseOrThrow("[" ++ createdTask ++ "]")))
 })
+
+test("a failed drag save keeps the card in its column and can be retried", async () => {
+  TestStorage.write(storageKey, storedTasks)
+  TestStorage.failWrites()
+  let {locator} = await renderBoard()
+  let card = locator->todoItems
+  let done = locator->Locator.getByRole(#region, ~options={name: "Done", exact: true})
+
+  await card->Locator.dropTo(done)
+  let error =
+    locator->Locator.getByRole(
+      #dialog,
+      ~options={name: "The task could not be moved. Please try again.", exact: true},
+    )
+  await error->Expect.element->Expect.toBeVisible
+  await card->Expect.element->Expect.toHaveTextContent("Saved task")
+  TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTasks))
+
+  Mock.restoreAll()
+  await error->Locator.getByRole(#button, ~options={name: "OK", exact: true})->Locator.click
+  await card->Locator.dropTo(done)
+  await done->Locator.getByRole(#listitem)->Expect.element->Expect.toHaveTextContent("Saved task")
+  await error->Expect.element->Expect.not->Expect.toBeInTheDocument
+})

@@ -27,6 +27,12 @@ module Locator = {
   external click: t => promise<unit> = "click"
 
   @send
+  external dragTo: (t, t) => promise<unit> = "dragTo"
+
+  @send
+  external hover: t => promise<unit> = "hover"
+
+  @send
   external fill: (t, string) => promise<unit> = "fill"
 
   @send
@@ -39,8 +45,28 @@ module Locator = {
   external selectOption: (t, string) => promise<array<string>> = "selectOption"
 }
 
+module Clock = {
+  type t
+
+  @send
+  external setFixedTime: (t, string) => promise<unit> = "setFixedTime"
+}
+
+module Mouse = {
+  type t
+
+  @send
+  external down: t => promise<unit> = "down"
+
+  @send
+  external up: t => promise<unit> = "up"
+}
+
 module Page = {
   type t
+
+  @get external clock: t => Clock.t = "clock"
+  @get external mouse: t => Mouse.t = "mouse"
 
   type viewport = {width: int, height: int}
 
@@ -122,6 +148,9 @@ module Expect = {
 
     @send
     external toBeVisible: t => promise<unit> = "toBeVisible"
+
+    @send
+    external toHaveCSS: (t, string, string) => promise<unit> = "toHaveCSS"
 
     @send
     external toHaveCount: (t, int) => promise<unit> = "toHaveCount"

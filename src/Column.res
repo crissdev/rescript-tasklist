@@ -1,5 +1,12 @@
 @react.component
-let make = (~status: Task.status, ~tasks: array<Task.t>, ~cardStyle: CardStyle.t=Normal) => {
+let make = (
+  ~status: Task.status,
+  ~tasks: array<Task.t>,
+  ~cardStyle: CardStyle.t=Normal,
+  ~isDropTarget=false,
+  ~draggedTaskId=?,
+  ~onCardDragStart=?,
+) => {
   let headingId = React.useId()
   let (dotClass, testId) = switch status {
   | Todo => ("bg-status-todo", "column-todo")
@@ -7,10 +14,16 @@ let make = (~status: Task.status, ~tasks: array<Task.t>, ~cardStyle: CardStyle.t
   | Done => ("bg-status-done", "column-done")
   }
 
+  let surface = if isDropTarget {
+    "bg-drop-surface outline-drop outline-dashed outline-offset-(--outline-offset-drop) outline-drop-accent"
+  } else {
+    "bg-surface-muted"
+  }
+
   <section
     ariaLabelledby={headingId}
     dataTestId={testId}
-    className="flex flex-1 flex-col gap-column-stack rounded-column bg-surface-muted p-column-inset"
+    className={`flex flex-1 flex-col gap-column-stack rounded-column p-column-inset ${surface}`}
   >
     <h2 id={headingId} className="flex items-center gap-heading text-column-title text-ink">
       <span ariaHidden=true className={`size-status-dot rounded-full ${dotClass}`} />
@@ -27,7 +40,12 @@ let make = (~status: Task.status, ~tasks: array<Task.t>, ~cardStyle: CardStyle.t
         {tasks
         ->Array.map(task =>
           <TaskCard
-            key={task.id} title={task.title} description={task.description} style={cardStyle}
+            key={task.id}
+            title={task.title}
+            description={task.description}
+            style={cardStyle}
+            isDragging={draggedTaskId == Some(task.id)}
+            onDragStart=?{onCardDragStart->Option.map(start => start(task, _))}
           />
         )
         ->React.array}
