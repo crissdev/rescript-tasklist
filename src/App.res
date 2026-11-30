@@ -150,7 +150,8 @@ let make = () => {
       </div>
     </div>
     <CreateTaskDialog isOpen={isCreateOpen} onClose={closeCreate} onCreate={createTask} />
-    <EditTaskDialog task=editingTask onSave=saveEdit onClose=closeEdit />
+    // Issue #44 connects the Delete action to the board's confirmation dialog.
+    <EditTaskDialog task=editingTask onSave=saveEdit onClose=closeEdit onDelete={() => ()} />
     <ErrorDialog
       isOpen=moveFailed
       message="The task could not be moved. Please try again."

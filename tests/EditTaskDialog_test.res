@@ -28,7 +28,7 @@ let recordSave = mock => {
 
 module ControlledDialog = {
   @react.component
-  let make = (~onSave, ~onClose) => {
+  let make = (~onSave, ~onClose, ~onDelete=() => ()) => {
     let (selectedTask, setSelectedTask) = React.useState(() => None)
 
     <>
@@ -36,6 +36,7 @@ module ControlledDialog = {
       <EditTaskDialog
         task=selectedTask
         onSave
+        onDelete
         onClose={() => {
           onClose()
           setSelectedTask(_ => None)
@@ -68,7 +69,10 @@ describe("EditTaskDialog", () => {
     let onClose = Mock.fn()
     let {locator} = await VitestBrowserReact.render(
       <EditTaskDialog
-        task={Some(task)} onSave={recordSave(onSave)} onClose={onClose->Mock.toFunction}
+        task={Some(task)}
+        onSave={recordSave(onSave)}
+        onClose={onClose->Mock.toFunction}
+        onDelete={() => ()}
       />,
     )
     let form = locator->dialog
@@ -85,10 +89,37 @@ describe("EditTaskDialog", () => {
     onClose->Expect.mock->Expect.toHaveBeenCalledTimes(0)
   })
 
+  test("Delete reports one request and keeps the edit dialog open", async () => {
+    let onSave = Mock.fn()
+    let onClose = Mock.fn()
+    let onDelete = Mock.fn()
+    let {locator} = await VitestBrowserReact.render(
+      <ControlledDialog
+        onSave={recordSave(onSave)}
+        onClose={onClose->Mock.toFunction}
+        onDelete={onDelete->Mock.toFunction}
+      />,
+    )
+    await locator->button("Edit")->Locator.click
+    let form = locator->dialog
+    let delete = form->button("Delete")
+
+    await delete->Expect.element->Expect.toBeVisible
+    await delete->Expect.element->Expect.toHaveAttribute("type", "button")
+    await delete->Locator.click
+
+    onDelete->Expect.mock->Expect.toHaveBeenCalledTimes(1)
+    onSave->Expect.mock->Expect.toHaveBeenCalledTimes(0)
+    onClose->Expect.mock->Expect.toHaveBeenCalledTimes(0)
+    await form->Expect.element->Expect.toBeVisible
+  })
+
   test("an empty title shows the shared form error without saving", async () => {
     let onSave = Mock.fn()
     let {locator} = await VitestBrowserReact.render(
-      <EditTaskDialog task={Some(task)} onSave={recordSave(onSave)} onClose={() => ()} />,
+      <EditTaskDialog
+        task={Some(task)} onSave={recordSave(onSave)} onClose={() => ()} onDelete={() => ()}
+      />,
     )
     let form = locator->dialog
 
