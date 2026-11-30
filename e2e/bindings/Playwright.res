@@ -62,11 +62,19 @@ module Mouse = {
   external up: t => promise<unit> = "up"
 }
 
+module Keyboard = {
+  type t
+
+  @send
+  external press: (t, string) => promise<unit> = "press"
+}
+
 module Page = {
   type t
 
   @get external clock: t => Clock.t = "clock"
   @get external mouse: t => Mouse.t = "mouse"
+  @get external keyboard: t => Keyboard.t = "keyboard"
 
   type viewport = {width: int, height: int}
 

@@ -6,4 +6,6 @@ let make: (
   ~isDropTarget: bool=?,
   ~draggedTaskId: string=?,
   ~onCardDragStart: (Task.t, ReactEvent.Mouse.t) => unit=?,
+  ~onCardClick: Task.t => unit=?,
+  ~selectedCardRef: (string, ReactDOM.Ref.t)=?,
 ) => Jsx.element
