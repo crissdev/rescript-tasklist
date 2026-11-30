@@ -24,7 +24,7 @@ let make = (~status: Task.status, ~tasks: array<Task.t>) => {
       </p>
     } else {
       <ul className="flex flex-col gap-cards">
-        {tasks->Array.map(task => <li key={task.id}> {React.string(task.title)} </li>)->React.array}
+        {tasks->Array.map(task => <TaskCard key={task.id} title={task.title} />)->React.array}
       </ul>
     }}
   </section>
