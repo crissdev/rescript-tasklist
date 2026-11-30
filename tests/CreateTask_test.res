@@ -1,5 +1,7 @@
 open Vitest
 
+afterEach(() => TestStorage.remove("task-list.tasks.v1"))
+
 let renderBoard = () =>
   VitestBrowserReact.render(
     <TaskProvider>

@@ -1,4 +1,7 @@
-type value = {state: TaskState.t, dispatch: TaskState.action => unit}
+type value = {
+  state: TaskState.t,
+  dispatch: TaskState.action => result<unit, LocalStorage.writeError>,
+}
 let context: React.Context.t<option<value>> = React.createContext(None)
 
 module Provider = {

@@ -30,7 +30,7 @@ test("places tasks from app state in their matching columns", async () => {
   let state: TaskState.t = {
     tasks: [task("1", "Plan", Todo), task("2", "Build", InProgress), task("3", "Ship", Done)],
   }
-  let value: TaskContext.value = {state, dispatch: _ => ()}
+  let value: TaskContext.value = {state, dispatch: _ => Ok()}
   let {locator} = await VitestBrowserReact.render(
     <TaskContext.Provider value={Some(value)}>
       <App />

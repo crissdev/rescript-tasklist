@@ -9,7 +9,7 @@ let make = () => {
   let board = Board.default
   let closeCreate = () => setIsCreateOpen(_ => false)
   let createTask = (~title, ~description) => {
-    dispatch(Create({id: Crypto.randomUUID(), title, description, date: Date.make()}))
+    dispatch(Create({id: Crypto.randomUUID(), title, description, date: Date.make()}))->ignore
     closeCreate()
   }
 
