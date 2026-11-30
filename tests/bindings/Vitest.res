@@ -12,6 +12,9 @@ external describe: (string, unit => unit) => unit = "describe"
 @module("vitest")
 external test: (string, unit => promise<unit>) => unit = "test"
 
+@module("vitest")
+external afterEach: (unit => unit) => unit = "afterEach"
+
 module Locator = {
   type t
 
@@ -94,11 +97,25 @@ module Mock = {
 
   // The mock as a function, to pass where a callback is expected.
   external toFunction: t<'fn> => 'fn = "%identity"
+
+  @send
+  external mockImplementation: (t<'fn>, 'fn) => t<'fn> = "mockImplementation"
+
+  @module("vitest") @scope("vi")
+  external restoreAll: unit => unit = "restoreAllMocks"
 }
 
 // `expect.element` retries the assertion until it passes or times out.
 module Expect = {
   type t
+
+  type value<'a>
+
+  @module("vitest")
+  external value: 'a => value<'a> = "expect"
+
+  @send
+  external toEqual: (value<'a>, 'a) => unit = "toEqual"
 
   @module("vitest") @scope("expect")
   external element: Locator.t => t = "element"
