@@ -68,8 +68,11 @@ module Locator = {
     force?: bool,
   }
 
+  type dropPosition = {x: int, y: int}
+  type dropOptions = {targetPosition: dropPosition}
+
   @send
-  external dropTo: (t, t) => promise<unit> = "dropTo"
+  external dropTo: (t, t, ~options: dropOptions=?) => promise<unit> = "dropTo"
 
   @send
   external click: (t, ~options: clickOptions=?) => promise<unit> = "click"

@@ -82,12 +82,12 @@ test("dispatch saves only the task list, updates the board and returns Ok", asyn
   await locator->dispatchTasks
 
   results->Expect.value->Expect.toEqual([Ok()])
-  await locator->todoItems->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("Saved task")
-  await locator->todoItems->Locator.nth(1)->Expect.element->Expect.toHaveTextContent("First task")
+  await locator->todoItems->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("First task")
+  await locator->todoItems->Locator.nth(1)->Expect.element->Expect.toHaveTextContent("Saved task")
   TestStorage.read(storageKey)
   ->Option.map(value => JSON.parseOrThrow(value))
   ->Expect.value
-  ->Expect.toEqual(Some(JSON.parseOrThrow("[" ++ storedTask ++ "," ++ createdTask ++ "]")))
+  ->Expect.toEqual(Some(JSON.parseOrThrow("[" ++ createdTask ++ "," ++ storedTask ++ "]")))
 })
 
 test("a failed write returns Error and keeps the board and storage intact", async () => {
@@ -121,27 +121,62 @@ test("dispatches before the next render build on the latest successful save", as
   ->Expect.toEqual(Some(JSON.parseOrThrow("[" ++ createdTask ++ "]")))
 })
 
-test("a failed drag save keeps the card in its column and can be retried", async () => {
+test(
+  "a failed drag save keeps both columns in their previous order and can be retried",
+  async () => {
+    let otherTodo = `{"id":"other","title":"Other task","description":"","status":"todo","createdDate":"2026-01-02T03:04:05.000Z","modifiedDate":"2026-01-02T03:04:05.000Z"}`
+    let doneTask = `{"id":"finished","title":"Finished task","description":"","status":"done","createdDate":"2026-01-02T03:04:05.000Z","modifiedDate":"2026-01-02T03:04:05.000Z"}`
+    let beforeDrop = "[" ++ otherTodo ++ "," ++ doneTask ++ "," ++ storedTask ++ "]"
+    TestStorage.write(storageKey, beforeDrop)
+    TestStorage.failWrites()
+    let {locator} = await renderBoard()
+    let todo = locator->todoItems
+    let card = todo->Locator.getByRole(#button, ~options={name: "Saved task", exact: true})
+    let done = locator->Locator.getByRole(#region, ~options={name: "Done", exact: true})
+    let doneItems = done->Locator.getByRole(#listitem)
+    let target = done->Locator.getByRole(#button, ~options={name: "Finished task", exact: true})
+    let dropOptions: Locator.dropOptions = {targetPosition: {x: 5, y: 5}}
+
+    await card->Locator.dropTo(target, ~options=dropOptions)
+    let error =
+      locator->Locator.getByRole(
+        #dialog,
+        ~options={name: "The task could not be moved. Please try again.", exact: true},
+      )
+    await error->Expect.element->Expect.toBeVisible
+    await todo->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("Other task")
+    await todo->Locator.nth(1)->Expect.element->Expect.toHaveTextContent("Saved task")
+    await doneItems->Expect.element->Expect.toHaveTextContent("Finished task")
+    TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(beforeDrop))
+
+    Mock.restoreAll()
+    await error->Locator.getByRole(#button, ~options={name: "OK", exact: true})->Locator.click
+    await card->Locator.dropTo(target, ~options=dropOptions)
+    await todo->Expect.element->Expect.toHaveTextContent("Other task")
+    await doneItems->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("Saved task")
+    await doneItems->Locator.nth(1)->Expect.element->Expect.toHaveTextContent("Finished task")
+    await error->Expect.element->Expect.not->Expect.toBeInTheDocument
+  },
+)
+
+test("a drop at the current position succeeds even when storage writes are blocked", async () => {
   TestStorage.write(storageKey, storedTasks)
   TestStorage.failWrites()
-  let {locator} = await renderBoard()
-  let card =
-    locator->todoItems->Locator.getByRole(#button, ~options={name: "Saved task", exact: true})
-  let done = locator->Locator.getByRole(#region, ~options={name: "Done", exact: true})
+  let results = []
+  let {locator} = await renderBoardWithActions(
+    ~actions=[
+      Move({
+        id: "saved",
+        status: Todo,
+        placement: Append,
+        date: Date.fromString("2026-03-04T05:06:07.000Z"),
+      }),
+    ],
+    ~onResult=result => results->Array.push(result),
+  )
+  await locator->dispatchTasks
 
-  await card->Locator.dropTo(done)
-  let error =
-    locator->Locator.getByRole(
-      #dialog,
-      ~options={name: "The task could not be moved. Please try again.", exact: true},
-    )
-  await error->Expect.element->Expect.toBeVisible
-  await card->Expect.element->Expect.toHaveTextContent("Saved task")
+  results->Expect.value->Expect.toEqual([Ok()])
+  await locator->todoItems->Expect.element->Expect.toHaveTextContent("Saved task")
   TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTasks))
-
-  Mock.restoreAll()
-  await error->Locator.getByRole(#button, ~options={name: "OK", exact: true})->Locator.click
-  await card->Locator.dropTo(done)
-  await done->Locator.getByRole(#listitem)->Expect.element->Expect.toHaveTextContent("Saved task")
-  await error->Expect.element->Expect.not->Expect.toBeInTheDocument
 })

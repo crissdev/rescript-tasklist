@@ -14,3 +14,11 @@ let leavesTarget = event =>
   | Some(node) => !(event->currentTarget->contains(node))
   | None => true
   }
+
+type verticalBounds = {top: float, height: float}
+@send external getBoundingClientRect: Dom.element => verticalBounds = "getBoundingClientRect"
+
+let isAboveMidpoint = event => {
+  let {top, height} = event->currentTarget->getBoundingClientRect
+  event->ReactEvent.Mouse.clientY->Int.toFloat < top +. height /. 2.
+}

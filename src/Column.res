@@ -1,9 +1,22 @@
+let onCardTarget = (handleTarget, id, event) => {
+  ReactEvent.Mouse.stopPropagation(event)
+  let placement = if HtmlDrag.isAboveMidpoint(event) {
+    TaskState.Before(id)
+  } else {
+    TaskState.After(id)
+  }
+  handleTarget(placement, event)
+}
+
 @react.component
 let make = (
   ~status: Task.status,
   ~tasks: array<Task.t>,
   ~cardStyle: CardStyle.t=Normal,
-  ~isDropTarget=false,
+  ~dropPlacement: option<TaskState.placement>=?,
+  ~onDragOver=?,
+  ~onDragLeave=?,
+  ~onDrop=?,
   ~draggedTaskId=?,
   ~onCardDragStart=?,
   ~onCardClick=?,
@@ -16,7 +29,7 @@ let make = (
   | Done => ("bg-status-done", "column-done")
   }
 
-  let surface = if isDropTarget {
+  let surface = if dropPlacement->Option.isSome {
     "bg-drop-surface outline-drop outline-dashed outline-offset-(--outline-offset-drop) outline-drop-accent"
   } else {
     "bg-surface-muted"
@@ -25,6 +38,9 @@ let make = (
   <section
     ariaLabelledby={headingId}
     dataTestId={testId}
+    onDragOver=?{onDragOver->Option.map(handle => handle(TaskState.Append, _))}
+    ?onDragLeave
+    onDrop=?{onDrop->Option.map(handle => handle(TaskState.Append, _))}
     className={`flex flex-1 flex-col gap-column-stack rounded-column p-column-inset ${surface}`}
   >
     <h2 id={headingId} className="flex items-center gap-heading text-column-title text-ink">
@@ -45,12 +61,20 @@ let make = (
           | Some((id, buttonRef)) if id == task.id => Some(buttonRef)
           | _ => None
           }
+          let insertionMarker = switch dropPlacement {
+          | Some(Before(id)) if id == task.id => Some(#above)
+          | Some(After(id)) if id == task.id => Some(#below)
+          | _ => None
+          }
           <TaskCard
             key={task.id}
             title={task.title}
             description={task.description}
             style={cardStyle}
             isDragging={draggedTaskId == Some(task.id)}
+            ?insertionMarker
+            onDragOver=?{onDragOver->Option.map(handle => onCardTarget(handle, task.id, _))}
+            onDrop=?{onDrop->Option.map(handle => onCardTarget(handle, task.id, _))}
             onDragStart=?{onCardDragStart->Option.map(start => start(task, _))}
             onClick=?{onCardClick->Option.map(click => _ => click(task))}
             ?buttonRef

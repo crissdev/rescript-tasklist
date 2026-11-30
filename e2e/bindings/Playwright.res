@@ -32,6 +32,17 @@ module Locator = {
   @send
   external hover: t => promise<unit> = "hover"
 
+  type position = {x: float, y: float}
+  type hoverOptions = {position: position}
+
+  @send
+  external hoverAt: (t, hoverOptions) => promise<unit> = "hover"
+
+  type bounds = {x: float, y: float, width: float, height: float}
+
+  @send
+  external boundingBox: t => promise<Nullable.t<bounds>> = "boundingBox"
+
   @send
   external fill: (t, string) => promise<unit> = "fill"
 
@@ -60,6 +71,9 @@ module Mouse = {
 
   @send
   external up: t => promise<unit> = "up"
+
+  @send
+  external move: (t, float, float) => promise<unit> = "move"
 }
 
 module Keyboard = {
@@ -84,6 +98,9 @@ module Page = {
   // Playwright accepts a JavaScript expression string for evaluation in the page.
   @send
   external evaluateBool: (t, string) => promise<bool> = "evaluate"
+
+  @send
+  external evaluateUnit: (t, string) => promise<unit> = "evaluate"
 
   type role = Locator.role
   type byRoleOptions = Locator.byRoleOptions
@@ -165,6 +182,9 @@ module Expect = {
 
     @send
     external toHaveText: (t, string) => promise<unit> = "toHaveText"
+
+    @send
+    external toHaveTexts: (t, array<string>) => promise<unit> = "toHaveText"
 
     @send
     external toHaveValue: (t, string) => promise<unit> = "toHaveValue"
