@@ -538,6 +538,11 @@ Button hover changes use `transition-[background-color]`. There are no other ani
 A card can be dragged from its column and dropped on another column to change its status. Cards are not reordered
 within a column.
 
+Moving tasks currently requires a pointer. The keyboard path will become available when the
+[board's Edit task flow](https://github.com/crissdev/rescript-tasklist/issues/33) ships. In that flow, users will
+focus a card, press <kbd>Enter</kbd> or <kbd>Space</kbd> to open the [Edit task dialog](#edit-task), choose the
+new **Status**, and select **Save**.
+
 - **Dragged card**: while a drag is in progress, the card left in its original column shows `opacity-dragged` and
   `shadow-none`, so it reads as "this is the one moving". Apply this style after the drag has started (for example on
   the next frame), so the browser's drag image is taken from the normal card.
