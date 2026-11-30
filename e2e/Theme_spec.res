@@ -8,6 +8,8 @@ test(
 
     let toggle = page->Page.getByTestId("theme-toggle")->Expect.Locator.expect
     await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "true")
+    await toggle->Expect.Locator.toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+    await toggle->Expect.Locator.toHaveCSS("border-top-width", "0px")
     let darkCanvas = await page->Page.evaluateBool(`
       getComputedStyle(document.querySelector("main")).backgroundColor === "oklch(0.175 0.014 260)"
     `)
@@ -30,6 +32,8 @@ test(
 
     await page->Page.emulateMedia({colorScheme: #light})
     await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "false")
+    await toggle->Expect.Locator.toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+    await toggle->Expect.Locator.toHaveCSS("border-top-width", "0px")
     await dialog
     ->Expect.Locator.expect
     ->Expect.Locator.toHaveCSS("background-color", "oklch(1 0 0)")

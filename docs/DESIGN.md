@@ -291,8 +291,8 @@ The page shows the default board: a header with the board name and the board act
   (`wrap-anywhere`); they are never truncated.
 - **Board actions** on the right, in this order: the theme toggle, the [card style switch](#card-style-switch), then
   the **New task** primary button. Group them with `flex items-center gap-toolbar`.
-- The theme toggle uses the secondary button colours and shows a sun in light mode or a moon in dark mode. Its
-  accessible name is **Dark theme**, and it is pressed when dark mode is active.
+- The theme toggle is a ghost button with a transparent background and no border at rest. It shows a sun in light
+  mode or a moon in dark mode. Its accessible name is **Dark theme**, and it is pressed when dark mode is active.
 - On narrow screens the actions wrap below the board name and stay left-aligned.
 
 ### Columns area

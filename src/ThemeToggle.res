@@ -29,7 +29,7 @@ let make = (~onSaveError) => {
     ariaPressed={isDark ? #"true" : #"false"}
     dataTestId="theme-toggle"
     onClick={toggle}
-    className="inline-flex cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface p-button-y text-ink transition-[background-color] hover:bg-surface-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-focus-ring"
+    className="inline-flex cursor-pointer items-center justify-center rounded-control bg-transparent p-button-y text-ink transition-[background-color] hover:bg-surface-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-focus-ring"
   >
     <span ariaHidden=true className="inline-grid size-5 place-items-center text-lg leading-none">
       {React.string(isDark ? "☾" : "☀︎")}
