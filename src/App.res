@@ -9,19 +9,30 @@ let make = () => {
   let (editSelection, setEditSelection) = React.useState(() => None)
   let selectedCard = React.useRef(Nullable.null)
   let newTaskButton = React.useRef(Nullable.null)
+  let createButton = React.useRef(Nullable.null)
+  let saveButton = React.useRef(Nullable.null)
+  let deleteButton = React.useRef(Nullable.null)
   let activeDrag = React.useRef(None)
   let (draggedTaskId, setDraggedTaskId) = React.useState(() => None)
   let (dropTarget, setDropTarget) = React.useState(() => None)
-  let (moveFailed, setMoveFailed) = React.useState(() => false)
+  let (errorMessage, setErrorMessage) = React.useState(() => None)
   let {state, dispatch} = switch TaskContext.use() {
   | Some(context) => context
   | None => failwith("App requires TaskProvider")
   }
   let board = Board.default
+  let showSaveError = (button, message) => {
+    // The native dialog restores focus to the element focused when it opened.
+    button->Nullable.forEach(HtmlElement.focus)
+    setErrorMessage(_ => Some(message))
+  }
   let closeCreate = () => setIsCreateOpen(_ => false)
   let createTask = (~title, ~description) => {
-    dispatch(Create({id: Crypto.randomUUID(), title, description, date: Date.make()}))->ignore
-    closeCreate()
+    switch dispatch(Create({id: Crypto.randomUUID(), title, description, date: Date.make()})) {
+    | Ok() => closeCreate()
+    | Error(_) =>
+      showSaveError(createButton.current, "The task could not be created. Please try again.")
+    }
   }
 
   let editingTask = switch editSelection {
@@ -42,8 +53,11 @@ let make = () => {
 
   let confirmDelete = () =>
     taskToDelete->Option.forEach(({id}) => {
-      dispatch(Delete(id))->ignore
-      setEditPhase(Deleted)
+      switch dispatch(Delete(id)) {
+      | Ok() => setEditPhase(Deleted)
+      | Error(_) =>
+        showSaveError(deleteButton.current, "The task could not be deleted. Please try again.")
+      }
     })
 
   let saveEdit = (~title, ~description, ~status) =>
@@ -51,8 +65,8 @@ let make = () => {
     | Some({id}) =>
       switch dispatch(Update({id, title, description, status, date: Date.make()})) {
       | Ok() => closeEdit()
-      // Keep the draft on a failed write. Issue #35 adds the shared error dialog.
-      | Error(_) => ()
+      | Error(_) =>
+        showSaveError(saveButton.current, "The task could not be saved. Please try again.")
       }
     | None => ()
     }
@@ -109,7 +123,7 @@ let make = () => {
       ReactEvent.Mouse.preventDefault(event)
       endDrag()
       if dispatch(Move({id, status, date: Date.make()}))->Result.isError {
-        setMoveFailed(_ => true)
+        setErrorMessage(_ => Some("The task could not be moved. Please try again."))
       }
     | _ => ()
     }
@@ -169,18 +183,30 @@ let make = () => {
         ->React.array}
       </div>
     </div>
-    <CreateTaskDialog isOpen={isCreateOpen} onClose={closeCreate} onCreate={createTask} />
-    <EditTaskDialog task=editingTask onSave=saveEdit onClose=closeEdit onDelete=openDelete />
+    <CreateTaskDialog
+      isOpen={isCreateOpen}
+      onClose={closeCreate}
+      onCreate={createTask}
+      submitButtonRef={ReactDOM.Ref.domRef(createButton)}
+    />
+    <EditTaskDialog
+      task=editingTask
+      onSave=saveEdit
+      onClose=closeEdit
+      onDelete=openDelete
+      submitButtonRef={ReactDOM.Ref.domRef(saveButton)}
+    />
     <DeleteTaskDialog
       isOpen={taskToDelete->Option.isSome}
       taskTitle={taskToDelete->Option.mapOr("", task => task.title)}
       onConfirm=confirmDelete
       onClose=closeDelete
+      confirmButtonRef={ReactDOM.Ref.domRef(deleteButton)}
     />
     <ErrorDialog
-      isOpen=moveFailed
-      message="The task could not be moved. Please try again."
-      onClose={() => setMoveFailed(_ => false)}
+      isOpen={errorMessage->Option.isSome}
+      message={errorMessage->Option.getOr("")}
+      onClose={() => setErrorMessage(_ => None)}
     />
   </main>
 }

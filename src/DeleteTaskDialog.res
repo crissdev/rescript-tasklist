@@ -1,5 +1,5 @@
 @react.component
-let make = (~isOpen, ~taskTitle, ~onConfirm, ~onClose) => {
+let make = (~isOpen, ~taskTitle, ~onConfirm, ~onClose, ~confirmButtonRef=?) => {
   // A controlled close also queues a native close event. The parent already handled it.
   let handleNativeClose = () => {
     if isOpen {
@@ -13,7 +13,9 @@ let make = (~isOpen, ~taskTitle, ~onConfirm, ~onClose) => {
     </p>
     <div className="flex flex-wrap items-center justify-end gap-actions">
       <Button variant=#secondary onClick={_ => onClose()}> {React.string("Cancel")} </Button>
-      <Button variant=#danger onClick={_ => onConfirm()}> {React.string("Delete")} </Button>
+      <Button variant=#danger buttonRef=?confirmButtonRef onClick={_ => onConfirm()}>
+        {React.string("Delete")}
+      </Button>
     </div>
   </Dialog>
 }
