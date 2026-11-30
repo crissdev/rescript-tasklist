@@ -5,5 +5,6 @@ let make: (
   ~onClick: JsxEvent.Mouse.t => unit=?,
   ~disabled: bool=?,
   ~dataTestId: string=?,
+  ~buttonRef: ReactDOM.Ref.t=?,
   ~children: React.element,
 ) => Jsx.element

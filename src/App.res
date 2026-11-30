@@ -1,4 +1,5 @@
-type editSelection = {id: string, isOpen: bool}
+type editPhase = Editing | ConfirmingDelete | Closed | Deleted
+type editSelection = {id: string, phase: editPhase}
 
 @react.component
 let make = () => {
@@ -7,6 +8,7 @@ let make = () => {
   let (isCreateOpen, setIsCreateOpen) = React.useState(() => false)
   let (editSelection, setEditSelection) = React.useState(() => None)
   let selectedCard = React.useRef(Nullable.null)
+  let newTaskButton = React.useRef(Nullable.null)
   let activeDrag = React.useRef(None)
   let (draggedTaskId, setDraggedTaskId) = React.useState(() => None)
   let (dropTarget, setDropTarget) = React.useState(() => None)
@@ -23,13 +25,26 @@ let make = () => {
   }
 
   let editingTask = switch editSelection {
-  | Some({id, isOpen: true}) => state.tasks->Array.find(task => task.id == id)
+  | Some({id, phase: Editing | ConfirmingDelete}) => state.tasks->Array.find(task => task.id == id)
+  | _ => None
+  }
+  let taskToDelete = switch editSelection {
+  | Some({phase: ConfirmingDelete}) => editingTask
   | _ => None
   }
   let selectedCardRef = editSelection->Option.map(({id}) => (id, ReactDOM.Ref.domRef(selectedCard)))
-  let openEdit = (task: Task.t) => setEditSelection(_ => Some({id: task.id, isOpen: true}))
-  let closeEdit = () =>
-    setEditSelection(current => current->Option.map(selection => {...selection, isOpen: false}))
+  let openEdit = (task: Task.t) => setEditSelection(_ => Some({id: task.id, phase: Editing}))
+  let setEditPhase = phase =>
+    setEditSelection(current => current->Option.map(selection => {...selection, phase}))
+  let closeEdit = () => setEditPhase(Closed)
+  let openDelete = () => setEditPhase(ConfirmingDelete)
+  let closeDelete = () => setEditPhase(Editing)
+
+  let confirmDelete = () =>
+    taskToDelete->Option.forEach(({id}) => {
+      dispatch(Delete(id))->ignore
+      setEditPhase(Deleted)
+    })
 
   let saveEdit = (~title, ~description, ~status) =>
     switch editingTask {
@@ -43,9 +58,10 @@ let make = () => {
     }
 
   React.useLayoutEffect1(() => {
-    // The dialog has closed and a status change may have mounted the card in another column.
+    // Restore focus after the dialogs have closed and the board has updated.
     switch editSelection {
-    | Some({isOpen: false}) => selectedCard.current->Nullable.forEach(HtmlElement.focus)
+    | Some({phase: Closed}) => selectedCard.current->Nullable.forEach(HtmlElement.focus)
+    | Some({phase: Deleted}) => newTaskButton.current->Nullable.forEach(HtmlElement.focus)
     | _ => ()
     }
     None
@@ -111,7 +127,11 @@ let make = () => {
         </h1>
         <div className="flex flex-wrap items-center gap-toolbar">
           <CardStyleSwitch cardStyle onChange={style => setCardStyle(_ => style)} />
-          <Button dataTestId="new-task" onClick={_ => setIsCreateOpen(_ => true)}>
+          <Button
+            dataTestId="new-task"
+            buttonRef={ReactDOM.Ref.domRef(newTaskButton)}
+            onClick={_ => setIsCreateOpen(_ => true)}
+          >
             {React.string("New task")}
           </Button>
         </div>
@@ -150,8 +170,13 @@ let make = () => {
       </div>
     </div>
     <CreateTaskDialog isOpen={isCreateOpen} onClose={closeCreate} onCreate={createTask} />
-    // Issue #44 connects the Delete action to the board's confirmation dialog.
-    <EditTaskDialog task=editingTask onSave=saveEdit onClose=closeEdit onDelete={() => ()} />
+    <EditTaskDialog task=editingTask onSave=saveEdit onClose=closeEdit onDelete=openDelete />
+    <DeleteTaskDialog
+      isOpen={taskToDelete->Option.isSome}
+      taskTitle={taskToDelete->Option.mapOr("", task => task.title)}
+      onConfirm=confirmDelete
+      onClose=closeDelete
+    />
     <ErrorDialog
       isOpen=moveFailed
       message="The task could not be moved. Please try again."
