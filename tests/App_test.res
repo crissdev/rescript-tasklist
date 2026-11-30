@@ -1,8 +1,8 @@
 open Vitest
 
-let task = (id, title, status): Task.t => {
+let task = (id, title, status, ~description=""): Task.t => {
   let date = Date.fromString("2026-01-02T03:04:05.000Z")
-  {id, title, description: "", createdDate: date, status, modifiedDate: date}
+  {id, title, description, createdDate: date, status, modifiedDate: date}
 }
 
 test("shows the board heading and ordered columns in a focusable region", async () => {
@@ -51,4 +51,49 @@ test("places tasks from app state in their matching columns", async () => {
   ->Locator.getByRole(#listitem)
   ->Expect.element
   ->Expect.toHaveTextContent("Ship")
+})
+
+test("switches every column between normal and relaxed cards with the keyboard", async () => {
+  let state: TaskState.t = {
+    tasks: [
+      task("1", "Plan", Todo, ~description="Write the brief"),
+      task("2", "Build", InProgress, ~description="Implement the plan"),
+      task("3", "Ship", Done, ~description="Publish the release"),
+    ],
+  }
+  let value: TaskContext.value = {state, dispatch: _ => Ok()}
+  let {locator} = await VitestBrowserReact.render(
+    <TaskContext.Provider value={Some(value)}>
+      <App />
+    </TaskContext.Provider>,
+  )
+  let group = locator->Locator.getByRole(#radiogroup, ~options={name: "Card style", exact: true})
+  let normal = group->Locator.getByRole(#radio, ~options={name: "Normal", exact: true})
+  let relaxed = group->Locator.getByRole(#radio, ~options={name: "Relaxed", exact: true})
+  let cards = locator->Locator.getByRole(#listitem)
+  let description = index =>
+    cards->Locator.nth(index)->Locator.getByRole(#paragraph)->Locator.nth(1)
+
+  await normal->Expect.element->Expect.toBeChecked
+  await relaxed->Expect.element->Expect.not->Expect.toBeChecked
+  await cards->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("Plan")
+  await cards->Locator.nth(1)->Expect.element->Expect.toHaveTextContent("Build")
+  await cards->Locator.nth(2)->Expect.element->Expect.toHaveTextContent("Ship")
+
+  await UserEvent.keyboard("{Tab}")
+  await normal->Expect.element->Expect.toHaveFocus
+  await UserEvent.keyboard("{ArrowRight}")
+  await relaxed->Expect.element->Expect.toHaveFocus
+  await relaxed->Expect.element->Expect.toBeChecked
+  await normal->Expect.element->Expect.not->Expect.toBeChecked
+  await description(0)->Expect.element->Expect.toHaveTextContent("Write the brief")
+  await description(1)->Expect.element->Expect.toHaveTextContent("Implement the plan")
+  await description(2)->Expect.element->Expect.toHaveTextContent("Publish the release")
+
+  await UserEvent.keyboard("{ArrowLeft}")
+  await normal->Expect.element->Expect.toBeChecked
+  await relaxed->Expect.element->Expect.not->Expect.toBeChecked
+  await cards->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("Plan")
+  await cards->Locator.nth(1)->Expect.element->Expect.toHaveTextContent("Build")
+  await cards->Locator.nth(2)->Expect.element->Expect.toHaveTextContent("Ship")
 })

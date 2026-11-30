@@ -61,6 +61,9 @@ module Page = {
   external goto: (t, string) => promise<unit> = "goto"
 
   @send
+  external reload: t => promise<unit> = "reload"
+
+  @send
   external getByRole: (t, role, ~options: byRoleOptions=?) => Locator.t = "getByRole"
 
   @send

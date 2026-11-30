@@ -83,3 +83,35 @@ test(
     titleFits->Expect.bool->Expect.toBe(true)
   }),
 )
+
+test(
+  "shows a task description in relaxed style and resets the selection on reload",
+  withFixtures(async ({page}) => {
+    await page->Page.goto("/")
+    await page->Page.getByTestId("new-task")->Locator.click
+
+    let dialog = page->Page.getByRole(#dialog, ~options={name: "New task", exact: true})
+    await dialog
+    ->Locator.getByRole(#textbox, ~options={name: "Title", exact: true})
+    ->Locator.fill("Prepare release")
+    await dialog
+    ->Locator.getByRole(#textbox, ~options={name: "Description", exact: true})
+    ->Locator.fill("Review the change log")
+    await dialog->Locator.getByRole(#button, ~options={name: "Create", exact: true})->Locator.click
+
+    let card = page->Page.getByTestId("task-card")
+    await card->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
+
+    await page->Page.getByTestId("card-style-normal")->Locator.press("ArrowRight")
+    await page
+    ->Page.getByTestId("card-style-relaxed")
+    ->Expect.Locator.expect
+    ->Expect.Locator.toBeFocused
+    await card
+    ->Expect.Locator.expect
+    ->Expect.Locator.toHaveText("Prepare releaseReview the change log")
+
+    await page->Page.reload
+    await card->Expect.Locator.expect->Expect.Locator.toHaveText("Prepare release")
+  }),
+)

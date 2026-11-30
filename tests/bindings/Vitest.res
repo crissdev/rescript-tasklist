@@ -30,6 +30,8 @@ module Locator = {
     | #listitem
     | #option
     | #paragraph
+    | #radio
+    | #radiogroup
     | #region
     | #textbox
   ]
@@ -129,6 +131,9 @@ module Expect = {
 
   @send
   external toBeVisible: t => promise<unit> = "toBeVisible"
+
+  @send
+  external toBeChecked: t => promise<unit> = "toBeChecked"
 
   @send
   external toBeDisabled: t => promise<unit> = "toBeDisabled"
