@@ -23,7 +23,7 @@ bun install
 
 ### Error monitoring
 
-The app reports errors, traces, logs and Session Replays to [Sentry](https://sentry.io) when `VITE_SENTRY_DSN` is set, and Sentry stays disabled otherwise. For local development, put the project's DSN in `.env.development.local`, which git ignores:
+The app reports errors, traces, and logs to [Sentry](https://sentry.io) when `VITE_SENTRY_DSN` is set, and Sentry stays disabled otherwise. For local development, put the project's DSN in `.env.development.local`, which git ignores:
 
 ```sh
 VITE_SENTRY_DSN=https://<key>@<host>/<project-id>

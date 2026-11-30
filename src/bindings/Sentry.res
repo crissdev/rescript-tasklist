@@ -10,17 +10,12 @@ type options = {
   release?: string,
   integrations?: array<integration>,
   tracesSampleRate?: float,
-  replaysSessionSampleRate?: float,
-  replaysOnErrorSampleRate?: float,
 }
 
 @module("@sentry/react") external init: options => unit = "init"
 
 @module("@sentry/react")
 external browserTracingIntegration: unit => integration = "browserTracingIntegration"
-
-@module("@sentry/react")
-external replayIntegration: unit => integration = "replayIntegration"
 
 @module("@sentry/react")
 external consoleLoggingIntegration: unit => integration = "consoleLoggingIntegration"
