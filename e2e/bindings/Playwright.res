@@ -107,7 +107,7 @@ module Page = {
   external getByTestId: (t, string) => Locator.t = "getByTestId"
 }
 
-// Built-in fixtures passed to each test.
+// Playwright gives each test a new page in a browser context with isolated storage.
 type fixtures = {page: Page.t}
 
 @module("@playwright/test") @scope("test")

@@ -44,7 +44,7 @@ test(
 )
 
 test(
-  "creates a title-only card and contains a long title on a narrow board",
+  "keeps a new title-only card in To Do after reload on a narrow board",
   withFixtures(async ({page}) => {
     let title = "LongUnbrokenTaskTitle"->String.repeat(10)
     await page->Page.setViewportSize({width: 320, height: 700})
@@ -62,11 +62,8 @@ test(
     await dialog->Locator.getByRole(#button, ~options={name: "Create", exact: true})->Locator.click
 
     await dialog->Expect.Locator.expect->Expect.Locator.toBeHidden
-    await page
-    ->Page.getByTestId("column-todo")
-    ->Locator.getByTestId("task-card")
-    ->Expect.Locator.expect
-    ->Expect.Locator.toHaveText(title)
+    let card = page->Page.getByTestId("column-todo")->Locator.getByTestId("task-card")
+    await card->Expect.Locator.expect->Expect.Locator.toHaveText(title)
 
     let titleFits = await page->Page.evaluateBool(`
       (() => {
@@ -81,6 +78,9 @@ test(
       })()
     `)
     titleFits->Expect.bool->Expect.toBe(true)
+
+    await page->Page.reload
+    await card->Expect.Locator.expect->Expect.Locator.toHaveText(title)
   }),
 )
 
