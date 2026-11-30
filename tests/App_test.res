@@ -88,6 +88,11 @@ test("switches every column between normal and relaxed cards with the keyboard",
   await cards->Locator.nth(2)->Expect.element->Expect.toHaveTextContent("Ship")
 
   await UserEvent.keyboard("{Tab}")
+  await locator
+  ->Locator.getByRole(#button, ~options={name: "Dark theme", exact: true})
+  ->Expect.element
+  ->Expect.toHaveFocus
+  await UserEvent.keyboard("{Tab}")
   await normal->Expect.element->Expect.toHaveFocus
   await UserEvent.keyboard("{ArrowRight}")
   await relaxed->Expect.element->Expect.toHaveFocus
@@ -131,6 +136,8 @@ test("the card style switch works when browser storage is blocked", async () => 
   let normal = locator->Locator.getByRole(#radio, ~options={name: "Normal", exact: true})
   let relaxed = locator->Locator.getByRole(#radio, ~options={name: "Relaxed", exact: true})
   await normal->Expect.element->Expect.toBeChecked
-  await UserEvent.keyboard("{Tab}{ArrowRight}")
+  await UserEvent.keyboard("{Tab}{Tab}")
+  await normal->Expect.element->Expect.toHaveFocus
+  await UserEvent.keyboard("{ArrowRight}")
   await relaxed->Expect.element->Expect.toBeChecked
 })

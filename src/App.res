@@ -167,6 +167,13 @@ let make = (~onMount=?) => {
           {React.string(Board.name(board))}
         </h1>
         <div className="flex flex-wrap items-center gap-toolbar">
+          <ThemeToggle
+            onSaveError={button =>
+              showSaveError(
+                button,
+                "Your theme preference could not be saved. It may reset when you reload.",
+              )}
+          />
           <CardStyleSwitch cardStyle onChange={changeCardStyle} />
           <Button
             dataTestId="new-task"

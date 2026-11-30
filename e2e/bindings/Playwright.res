@@ -95,6 +95,11 @@ module Page = {
   @send
   external setViewportSize: (t, viewport) => promise<unit> = "setViewportSize"
 
+  type mediaOptions = {colorScheme: [#light | #dark]}
+
+  @send
+  external emulateMedia: (t, mediaOptions) => promise<unit> = "emulateMedia"
+
   // Playwright accepts a JavaScript expression string for evaluation in the page.
   @send
   external evaluateBool: (t, string) => promise<bool> = "evaluate"
@@ -179,6 +184,9 @@ module Expect = {
 
     @send
     external toHaveCSS: (t, string, string) => promise<unit> = "toHaveCSS"
+
+    @send
+    external toHaveAttribute: (t, string, string) => promise<unit> = "toHaveAttribute"
 
     @send
     external toHaveCount: (t, int) => promise<unit> = "toHaveCount"

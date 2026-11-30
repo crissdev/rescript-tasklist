@@ -2,6 +2,7 @@
 
 switch ReactDOM.querySelector("#root") {
 | Some(domElement) =>
+  Theme.initialize()
   let monitoring = switch ViteEnv.importMeta.env.sentryDsn {
   | Some(dsn) if dsn != "" => Some(StartupMonitoring.prepare())
   | _ => None
