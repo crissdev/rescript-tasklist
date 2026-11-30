@@ -49,6 +49,7 @@ A task moves from todo -> in-progress -> done.
 - Authentication or authorization checks
 - Track who creates or changes the status of the task
 - Keep a history of the task as it moves from one status to another
+- Reordering task cards with the keyboard
 - Rich text description (markdown or HTML)
 - Attachments of any kind (images, docs etc.) to tasks
 - Time zone support with automatic translation in the UI
