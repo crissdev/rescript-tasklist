@@ -88,3 +88,55 @@ test(
     await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "true")
   }),
 )
+
+let blockThemeStorage = page =>
+  page->Page.evaluateUnit(`
+    for (const method of ["setItem", "removeItem"]) {
+      const original = Storage.prototype[method];
+      Storage.prototype[method] = function (key, ...args) {
+        if (key === "task-list.theme") throw new Error("Theme storage is unavailable");
+        return original.call(this, key, ...args);
+      };
+    }
+  `)
+
+test(
+  "warns when browser storage rejects saving or clearing the theme",
+  withFixtures(async ({page}) => {
+    await page->Page.emulateMedia({colorScheme: #light})
+    await page->Page.goto("/")
+    let button = page->Page.getByTestId("theme-toggle")
+    let toggle = button->Expect.Locator.expect
+    let warning = page->Page.getByRole(
+      #dialog,
+      ~options={
+        name: "Your theme preference could not be saved. It may reset when you reload.",
+        exact: true,
+      },
+    )
+    let dismissWarning = () =>
+      warning->Locator.getByRole(#button, ~options={name: "OK", exact: true})->Locator.click
+
+    await blockThemeStorage(page)
+    await button->Locator.press("Enter")
+    await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "true")
+    await warning->Expect.Locator.expect->Expect.Locator.toBeVisible
+    await dismissWarning()
+    await toggle->Expect.Locator.toBeFocused
+
+    await page->Page.reload
+    await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "false")
+    await button->Locator.press("Enter")
+    await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "true")
+
+    await blockThemeStorage(page)
+    await button->Locator.press("Space")
+    await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "false")
+    await warning->Expect.Locator.expect->Expect.Locator.toBeVisible
+    await dismissWarning()
+    await toggle->Expect.Locator.toBeFocused
+
+    await page->Page.reload
+    await toggle->Expect.Locator.toHaveAttribute("aria-pressed", "true")
+  }),
+)

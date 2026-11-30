@@ -1,2 +1,2 @@
 @react.component
-let make: unit => Jsx.element
+let make: (~onSaveError: Nullable.t<Dom.element> => unit, unit) => Jsx.element

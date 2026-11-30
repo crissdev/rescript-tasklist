@@ -25,11 +25,9 @@ let readOverride = () =>
 
 let select = theme =>
   if theme == system() {
-    LocalStorage.remove(storageKey)->ignore
-    None
+    (None, LocalStorage.remove(storageKey))
   } else {
-    LocalStorage.write(storageKey, name(theme))->ignore
-    Some(theme)
+    (Some(theme), LocalStorage.write(storageKey, name(theme)))
   }
 
 let apply = theme => ColorScheme.root->ColorScheme.setTheme(name(theme))

@@ -1,5 +1,6 @@
 @react.component
-let make = () => {
+let make = (~onSaveError) => {
+  let button = React.useRef(Nullable.null)
   let system = React.useSyncExternalStore(
     ~subscribe=Theme.subscribeToSystem,
     ~getSnapshot=Theme.system,
@@ -14,11 +15,15 @@ let make = () => {
   }, [active])
 
   let toggle = _ => {
-    let preference = Theme.select(isDark ? Theme.Light : Theme.Dark)
+    let (preference, persistence) = Theme.select(isDark ? Theme.Light : Theme.Dark)
     setOverride(_ => preference)
+    if persistence->Result.isError {
+      onSaveError(button.current)
+    }
   }
 
   <button
+    ref={ReactDOM.Ref.domRef(button)}
     type_="button"
     ariaLabel="Dark theme"
     ariaPressed={isDark ? #"true" : #"false"}
