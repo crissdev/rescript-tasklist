@@ -21,7 +21,7 @@ let status = dialog => dialog->Locator.getByRole(#combobox, ~options={name: "Sta
 let save = dialog => dialog->Locator.getByRole(#button, ~options={name: "Save", exact: true})
 
 test(
-  "edits the task title and description and persists the dates",
+  "keeps the edited title and description after reload and persists the dates",
   withFixtures(async ({page}) => {
     await page->Page.goto("/")
     let clock = page->Page.clock
@@ -58,7 +58,7 @@ test(
 )
 
 test(
-  "moves a task and restores focus using the keyboard",
+  "moves a task with the keyboard, restores focus, and keeps the new column after reload",
   withFixtures(async ({page}) => {
     await page->Page.goto("/")
     await createTask(page, ~title="Write the spec", ~description="Outline the task")
@@ -98,18 +98,24 @@ test(
     await movedCard->Expect.Locator.expect->Expect.Locator.toBeFocused
     await keyboard->Keyboard.press("Space")
     await dialog->title->Expect.Locator.expect->Expect.Locator.toBeFocused
+
+    await page->Page.reload
+    await movedCard->Expect.Locator.expect->Expect.Locator.toHaveText("Write the spec")
+    await card->Expect.Locator.expect->Expect.Locator.toHaveCount(0)
   }),
 )
 
 test(
-  "deletes a task from the board after confirmation",
+  "keeps a confirmed deletion after reload",
   withFixtures(async ({page}) => {
     await page->Page.goto("/")
     await createTask(page, ~title="Write the spec", ~description="Outline the task")
 
-    let card = page->Page.getByTestId("column-todo")->Locator.getByTestId("task-card")
+    let card = page->Page.getByTestId("task-card")
     let editor = page->editDialog
     let confirmation = page->Page.getByRole(#dialog, ~options={name: "Delete task?", exact: true})
+    await page->Page.reload
+    await card->Expect.Locator.expect->Expect.Locator.toHaveText("Write the spec")
     await card->Locator.click
     await editor->Locator.getByRole(#button, ~options={name: "Delete", exact: true})->Locator.click
     await confirmation
@@ -119,9 +125,11 @@ test(
     await confirmation->Expect.Locator.expect->Expect.Locator.toBeHidden
     await editor->Expect.Locator.expect->Expect.Locator.toBeHidden
     await card->Expect.Locator.expect->Expect.Locator.toHaveCount(0)
-    await page->Page.getByTestId("new-task")->Expect.Locator.expect->Expect.Locator.toBeFocused
+    let newTask = page->Page.getByTestId("new-task")
+    await newTask->Expect.Locator.expect->Expect.Locator.toBeFocused
 
     await page->Page.reload
+    await newTask->Expect.Locator.expect->Expect.Locator.toBeVisible
     await card->Expect.Locator.expect->Expect.Locator.toHaveCount(0)
   }),
 )
