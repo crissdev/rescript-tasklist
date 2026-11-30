@@ -1,6 +1,13 @@
 @react.component
-let make = (~isOpen, ~onClose, ~onCreate) =>
-  <Dialog isOpen onClose title="New task">
+let make = (~isOpen, ~onClose, ~onCreate) => {
+  // A controlled close also queues a native close event. The parent already handled it.
+  let handleNativeClose = () => {
+    if isOpen {
+      onClose()
+    }
+  }
+
+  <Dialog isOpen onClose=handleNativeClose title="New task">
     {if isOpen {
       <TaskForm
         onSubmit=onCreate
@@ -13,3 +20,4 @@ let make = (~isOpen, ~onClose, ~onCreate) =>
       React.null
     }}
   </Dialog>
+}
