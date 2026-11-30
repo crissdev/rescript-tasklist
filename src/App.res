@@ -2,7 +2,12 @@ type editPhase = Editing | ConfirmingDelete | Closed | Deleted
 type editSelection = {id: string, phase: editPhase}
 
 @react.component
-let make = () => {
+let make = (~onMount=?) => {
+  React.useEffect1(() => {
+    onMount->Option.forEach(start => start())
+    None
+  }, [onMount])
+
   let headingId = React.useId()
   let (cardStyle, setCardStyle) = React.useState(() => CardStyle.Normal)
   let (isCreateOpen, setIsCreateOpen) = React.useState(() => false)

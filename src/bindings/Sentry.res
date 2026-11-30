@@ -10,8 +10,6 @@ type options = {
   release?: string,
   integrations?: array<integration>,
   tracesSampleRate?: float,
-  replaysSessionSampleRate?: float,
-  replaysOnErrorSampleRate?: float,
 }
 
 @module("@sentry/react") external init: options => unit = "init"
@@ -20,14 +18,13 @@ type options = {
 external browserTracingIntegration: unit => integration = "browserTracingIntegration"
 
 @module("@sentry/react")
-external replayIntegration: unit => integration = "replayIntegration"
-
-@module("@sentry/react")
 external consoleLoggingIntegration: unit => integration = "consoleLoggingIntegration"
 
-// Returns a handler for the React 19 root error options; see `ReactDOMClient.rootOptions`.
-// The optional callback runs after Sentry captures the error and receives its event ID.
+type mechanism = {@as("type") kind: string, handled: bool}
+type eventHint = {mechanism: mechanism}
+
 @module("@sentry/react")
-external reactErrorHandler: (
-  ~callback: (unknown, ReactDOMClient.errorInfo, string) => unit=?,
-) => ReactDOMClient.rootErrorHandler = "reactErrorHandler"
+external captureException: ('error, eventHint) => string = "captureException"
+
+@module("@sentry/react")
+external reactErrorHandler: unit => ReactDOMClient.rootErrorHandler = "reactErrorHandler"
