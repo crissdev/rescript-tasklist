@@ -34,8 +34,10 @@ let make = () => {
   let saveEdit = (~title, ~description, ~status) =>
     switch editingTask {
     | Some({id}) =>
-      if dispatch(Update({id, title, description, status, date: Date.make()}))->Result.isOk {
-        closeEdit()
+      switch dispatch(Update({id, title, description, status, date: Date.make()})) {
+      | Ok() => closeEdit()
+      // Keep the draft on a failed write. Issue #35 adds the shared error dialog.
+      | Error(_) => ()
       }
     | None => ()
     }

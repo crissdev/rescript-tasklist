@@ -3,7 +3,10 @@ open Vitest
 let storageKey = "task-list.tasks.v1"
 let storedTask = `[{"id":"task-1","title":"Write the spec","description":"Describe the dialog","status":"todo","createdDate":"2026-01-02T03:04:05.000Z","modifiedDate":"2026-01-02T03:04:05.000Z"}]`
 
-afterEach(() => TestStorage.remove(storageKey))
+afterEach(() => {
+  Mock.restoreAll()
+  TestStorage.remove(storageKey)
+})
 
 let renderBoard = () => {
   TestStorage.write(storageKey, storedTask)
@@ -102,5 +105,23 @@ test("a blank title keeps the editor open without changing the task", async () =
 
   await form->Expect.element->Expect.toBeVisible
   await form->title->Expect.element->Expect.toHaveAccessibleDescription("Title is required")
+  TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTask))
+})
+
+test("a failed write keeps the draft open and the stored task unchanged", async () => {
+  let {locator} = await renderBoard()
+  let form = locator->dialog
+  TestStorage.failWrites()
+
+  await locator->column("To Do")->button("Write the spec")->Locator.click
+  await form->title->Locator.fill("Review the spec")
+  await form->description->Locator.fill("Check the examples")
+  await UserEvent.selectOptions(form->status, "Done")
+  await form->button("Save")->Locator.click
+
+  await form->Expect.element->Expect.toBeVisible
+  await form->title->Expect.element->Expect.toHaveValue("Review the spec")
+  await form->description->Expect.element->Expect.toHaveValue("Check the examples")
+  await form->status->Expect.element->Expect.toHaveDisplayValue("Done")
   TestStorage.read(storageKey)->Expect.value->Expect.toEqual(Some(storedTask))
 })
