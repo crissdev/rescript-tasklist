@@ -82,6 +82,11 @@ test(
     await keyboard->Keyboard.press("i")
     await dialog->status->Expect.Locator.expect->Expect.Locator.toHaveValue("in-progress")
     await keyboard->Keyboard.press("Tab")
+    await dialog
+    ->Locator.getByRole(#button, ~options={name: "Delete", exact: true})
+    ->Expect.Locator.expect
+    ->Expect.Locator.toBeFocused
+    await keyboard->Keyboard.press("Tab")
     await keyboard->Keyboard.press("Tab")
     await dialog->save->Expect.Locator.expect->Expect.Locator.toBeFocused
     await keyboard->Keyboard.press("Space")
