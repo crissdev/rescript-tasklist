@@ -22,6 +22,14 @@ The user can delete a task. Once deleted, the task is removed from the board.
 
 Tasks are saved in the browser's local storage, so they are preserved when the page is reloaded.
 
+The user can reorder the tasks in any column, and the system saves the new position.
+
+When a task is dragged and dropped from one column to another it is inserted below or above the dropped target.
+
+The user can toggle between dark and light theme via a theme toggle. By default the current theme matches the system theme. Whenever the user changes the theme, the new value is stored in the local storage. If the new theme matches the system theme the value from local storage is removed.
+
+The board style (normal and relaxed) is persisted to local storage so that it's preserved when the page is reloaded.
+
 
 ## Model
 
