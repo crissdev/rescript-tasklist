@@ -1,5 +1,12 @@
 open Vitest
 
+let cardStyleStorageKey = "task-list.card-style.v1"
+
+afterEach(() => {
+  Mock.restoreAll()
+  TestStorage.remove(cardStyleStorageKey)
+})
+
 let task = (id, title, status, ~description=""): Task.t => {
   let date = Date.fromString("2026-01-02T03:04:05.000Z")
   {id, title, description, createdDate: date, status, modifiedDate: date}
@@ -99,4 +106,31 @@ test("switches every column between normal and relaxed cards with the keyboard",
   await description(0, "Write the brief")->Expect.element->Expect.not->Expect.toBeInTheDocument
   await description(1, "Implement the plan")->Expect.element->Expect.not->Expect.toBeInTheDocument
   await description(2, "Publish the release")->Expect.element->Expect.not->Expect.toBeInTheDocument
+})
+
+test("defaults to Normal when the saved card style is invalid", async () => {
+  TestStorage.write(cardStyleStorageKey, "compact")
+  let {locator} = await VitestBrowserReact.render(
+    <TaskProvider>
+      <App />
+    </TaskProvider>,
+  )
+  await locator
+  ->Locator.getByRole(#radio, ~options={name: "Normal", exact: true})
+  ->Expect.element
+  ->Expect.toBeChecked
+})
+
+test("the card style switch works when browser storage is blocked", async () => {
+  TestStorage.blockAccess()
+  let {locator} = await VitestBrowserReact.render(
+    <TaskProvider>
+      <App />
+    </TaskProvider>,
+  )
+  let normal = locator->Locator.getByRole(#radio, ~options={name: "Normal", exact: true})
+  let relaxed = locator->Locator.getByRole(#radio, ~options={name: "Relaxed", exact: true})
+  await normal->Expect.element->Expect.toBeChecked
+  await UserEvent.keyboard("{Tab}{ArrowRight}")
+  await relaxed->Expect.element->Expect.toBeChecked
 })

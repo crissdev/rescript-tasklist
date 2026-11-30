@@ -2,6 +2,14 @@ type editPhase = Editing | ConfirmingDelete | Closed | Deleted
 type editSelection = {id: string, phase: editPhase}
 type dropTarget = {status: Task.status, placement: TaskState.placement}
 
+let cardStyleStorageKey = "task-list.card-style.v1"
+
+let loadCardStyle = () =>
+  switch LocalStorage.read(cardStyleStorageKey) {
+  | Some("relaxed") => CardStyle.Relaxed
+  | _ => CardStyle.Normal
+  }
+
 @react.component
 let make = (~onMount=?) => {
   React.useEffect1(() => {
@@ -10,7 +18,7 @@ let make = (~onMount=?) => {
   }, [onMount])
 
   let headingId = React.useId()
-  let (cardStyle, setCardStyle) = React.useState(() => CardStyle.Normal)
+  let (cardStyle, setCardStyle) = React.useState(loadCardStyle)
   let (isCreateOpen, setIsCreateOpen) = React.useState(() => false)
   let (editSelection, setEditSelection) = React.useState(() => None)
   let selectedCard = React.useRef(Nullable.null)
@@ -27,6 +35,14 @@ let make = (~onMount=?) => {
   | None => failwith("App requires TaskProvider")
   }
   let board = Board.default
+  let changeCardStyle = (style: CardStyle.t) => {
+    setCardStyle(_ => style)
+    let value = switch style {
+    | Normal => "normal"
+    | Relaxed => "relaxed"
+    }
+    LocalStorage.write(cardStyleStorageKey, value)->ignore
+  }
   let showSaveError = (button, message) => {
     // The native dialog restores focus to the element focused when it opened.
     button->Nullable.forEach(HtmlElement.focus)
@@ -151,7 +167,7 @@ let make = (~onMount=?) => {
           {React.string(Board.name(board))}
         </h1>
         <div className="flex flex-wrap items-center gap-toolbar">
-          <CardStyleSwitch cardStyle onChange={style => setCardStyle(_ => style)} />
+          <CardStyleSwitch cardStyle onChange={changeCardStyle} />
           <Button
             dataTestId="new-task"
             buttonRef={ReactDOM.Ref.domRef(newTaskButton)}

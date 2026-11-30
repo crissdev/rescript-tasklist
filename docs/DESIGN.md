@@ -364,6 +364,8 @@ Normal                               Relaxed
 ## Card style switch
 
 A two-option switch in the header that sets the card style for the whole board.
+The browser saves the selected style in local storage and restores it on reload. The board starts in **Normal** when
+there is no valid saved style. If storage is unavailable, the selection still applies to the current page.
 
 ```
 ┌─────────────────────────┐
