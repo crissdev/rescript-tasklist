@@ -125,7 +125,8 @@ test("a failed drag save keeps the card in its column and can be retried", async
   TestStorage.write(storageKey, storedTasks)
   TestStorage.failWrites()
   let {locator} = await renderBoard()
-  let card = locator->todoItems
+  let card =
+    locator->todoItems->Locator.getByRole(#button, ~options={name: "Saved task", exact: true})
   let done = locator->Locator.getByRole(#region, ~options={name: "Done", exact: true})
 
   await card->Locator.dropTo(done)

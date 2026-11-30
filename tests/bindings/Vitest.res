@@ -47,6 +47,11 @@ module Locator = {
   @send
   external getByRole: (t, role, ~options: byRoleOptions=?) => t = "getByRole"
 
+  type byTextOptions = {exact?: bool}
+
+  @send
+  external getByText: (t, string, ~options: byTextOptions=?) => t = "getByText"
+
   @send
   external nth: (t, int) => t = "nth"
 

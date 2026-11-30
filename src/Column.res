@@ -6,6 +6,8 @@ let make = (
   ~isDropTarget=false,
   ~draggedTaskId=?,
   ~onCardDragStart=?,
+  ~onCardClick=?,
+  ~selectedCardRef=?,
 ) => {
   let headingId = React.useId()
   let (dotClass, testId) = switch status {
@@ -38,7 +40,11 @@ let make = (
     } else {
       <ul className="flex flex-col gap-cards">
         {tasks
-        ->Array.map(task =>
+        ->Array.map(task => {
+          let buttonRef = switch selectedCardRef {
+          | Some((id, buttonRef)) if id == task.id => Some(buttonRef)
+          | _ => None
+          }
           <TaskCard
             key={task.id}
             title={task.title}
@@ -46,8 +52,10 @@ let make = (
             style={cardStyle}
             isDragging={draggedTaskId == Some(task.id)}
             onDragStart=?{onCardDragStart->Option.map(start => start(task, _))}
+            onClick=?{onCardClick->Option.map(click => _ => click(task))}
+            ?buttonRef
           />
-        )
+        })
         ->React.array}
       </ul>
     }}

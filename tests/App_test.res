@@ -71,8 +71,8 @@ test("switches every column between normal and relaxed cards with the keyboard",
   let normal = group->Locator.getByRole(#radio, ~options={name: "Normal", exact: true})
   let relaxed = group->Locator.getByRole(#radio, ~options={name: "Relaxed", exact: true})
   let cards = locator->Locator.getByRole(#listitem)
-  let description = index =>
-    cards->Locator.nth(index)->Locator.getByRole(#paragraph)->Locator.nth(1)
+  let description = (index, text) =>
+    cards->Locator.nth(index)->Locator.getByText(text, ~options={exact: true})
 
   await normal->Expect.element->Expect.toBeChecked
   await relaxed->Expect.element->Expect.not->Expect.toBeChecked
@@ -86,9 +86,9 @@ test("switches every column between normal and relaxed cards with the keyboard",
   await relaxed->Expect.element->Expect.toHaveFocus
   await relaxed->Expect.element->Expect.toBeChecked
   await normal->Expect.element->Expect.not->Expect.toBeChecked
-  await description(0)->Expect.element->Expect.toHaveTextContent("Write the brief")
-  await description(1)->Expect.element->Expect.toHaveTextContent("Implement the plan")
-  await description(2)->Expect.element->Expect.toHaveTextContent("Publish the release")
+  await description(0, "Write the brief")->Expect.element->Expect.toBeVisible
+  await description(1, "Implement the plan")->Expect.element->Expect.toBeVisible
+  await description(2, "Publish the release")->Expect.element->Expect.toBeVisible
 
   await UserEvent.keyboard("{ArrowLeft}")
   await normal->Expect.element->Expect.toBeChecked
@@ -96,4 +96,7 @@ test("switches every column between normal and relaxed cards with the keyboard",
   await cards->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("Plan")
   await cards->Locator.nth(1)->Expect.element->Expect.toHaveTextContent("Build")
   await cards->Locator.nth(2)->Expect.element->Expect.toHaveTextContent("Ship")
+  await description(0, "Write the brief")->Expect.element->Expect.not->Expect.toBeInTheDocument
+  await description(1, "Implement the plan")->Expect.element->Expect.not->Expect.toBeInTheDocument
+  await description(2, "Publish the release")->Expect.element->Expect.not->Expect.toBeInTheDocument
 })

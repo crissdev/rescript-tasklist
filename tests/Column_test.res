@@ -55,15 +55,13 @@ test("renders a relaxed task title and a three-line plain-text description", asy
   let {locator} = await VitestBrowserReact.render(
     <Column status=Todo cardStyle=Relaxed tasks=[task("1", "Planning", ~description)] />,
   )
-  let paragraphs = locator->Locator.getByRole(#listitem)->Locator.getByRole(#paragraph)
-  await paragraphs->Locator.nth(0)->Expect.element->Expect.toHaveTextContent("Planning")
-
-  let preview = paragraphs->Locator.nth(1)
-  await preview
-  ->Expect.element
-  ->Expect.toHaveTextContent(
-    "**Review** <strong>the plan</strong> Second line Third line Fourth line",
-  )
+  let card = locator->Locator.getByRole(#button, ~options={name: "Planning", exact: true})
+  let preview =
+    card->Locator.getByText(
+      "**Review** <strong>the plan</strong> Second line Third line Fourth line",
+      ~options={exact: true},
+    )
+  await preview->Expect.element->Expect.toBeVisible
   let element = preview->Locator.element
   let visibleHeight = element->clientHeight
   Expect.value(visibleHeight)->Expect.toEqual(54)
@@ -78,15 +76,8 @@ test("omits the description and its gap from relaxed cards with blank descriptio
       tasks=[task("1", "No description"), task("2", "Blank description", ~description=" \n ")]
     />,
   )
-  let cards = locator->Locator.getByRole(#listitem)
-  for index in 0 to 1 {
-    let card = cards->Locator.nth(index)
-    await card
-    ->Locator.getByRole(#paragraph)
-    ->Locator.nth(1)
-    ->Expect.element
-    ->Expect.not
-    ->Expect.toBeInTheDocument
+  ["No description", "Blank description"]->Array.forEach(name => {
+    let card = locator->Locator.getByRole(#button, ~options={name, exact: true})
     card->Locator.element->clientHeight->Expect.value->Expect.toEqual(44)
-  }
+  })
 })

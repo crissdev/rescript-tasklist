@@ -1,8 +1,12 @@
+type editSelection = {id: string, isOpen: bool}
+
 @react.component
 let make = () => {
   let headingId = React.useId()
   let (cardStyle, setCardStyle) = React.useState(() => CardStyle.Normal)
   let (isCreateOpen, setIsCreateOpen) = React.useState(() => false)
+  let (editSelection, setEditSelection) = React.useState(() => None)
+  let selectedCard = React.useRef(Nullable.null)
   let activeDrag = React.useRef(None)
   let (draggedTaskId, setDraggedTaskId) = React.useState(() => None)
   let (dropTarget, setDropTarget) = React.useState(() => None)
@@ -17,6 +21,33 @@ let make = () => {
     dispatch(Create({id: Crypto.randomUUID(), title, description, date: Date.make()}))->ignore
     closeCreate()
   }
+
+  let editingTask = switch editSelection {
+  | Some({id, isOpen: true}) => state.tasks->Array.find(task => task.id == id)
+  | _ => None
+  }
+  let selectedCardRef = editSelection->Option.map(({id}) => (id, ReactDOM.Ref.domRef(selectedCard)))
+  let openEdit = (task: Task.t) => setEditSelection(_ => Some({id: task.id, isOpen: true}))
+  let closeEdit = () =>
+    setEditSelection(current => current->Option.map(selection => {...selection, isOpen: false}))
+
+  let saveEdit = (~title, ~description, ~status) =>
+    switch editingTask {
+    | Some({id}) =>
+      if dispatch(Update({id, title, description, status, date: Date.make()}))->Result.isOk {
+        closeEdit()
+      }
+    | None => ()
+    }
+
+  React.useLayoutEffect1(() => {
+    // The dialog has closed and a status change may have mounted the card in another column.
+    switch editSelection {
+    | Some({isOpen: false}) => selectedCard.current->Nullable.forEach(HtmlElement.focus)
+    | _ => ()
+    }
+    None
+  }, [editSelection])
 
   let startDrag = (task: Task.t, event) => {
     let transfer = event->HtmlDrag.dataTransfer
@@ -108,6 +139,8 @@ let make = () => {
               isDropTarget={dropTarget == Some(status)}
               ?draggedTaskId
               onCardDragStart=startDrag
+              onCardClick=openEdit
+              ?selectedCardRef
             />
           </div>
         )
@@ -115,6 +148,7 @@ let make = () => {
       </div>
     </div>
     <CreateTaskDialog isOpen={isCreateOpen} onClose={closeCreate} onCreate={createTask} />
+    <EditTaskDialog task=editingTask onSave=saveEdit onClose=closeEdit />
     <ErrorDialog
       isOpen=moveFailed
       message="The task could not be moved. Please try again."
