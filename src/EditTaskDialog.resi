@@ -1,0 +1,6 @@
+@react.component
+let make: (
+  ~task: option<Task.t>,
+  ~onSave: (~title: string, ~description: string, ~status: Task.status) => unit,
+  ~onClose: unit => unit,
+) => Jsx.element
